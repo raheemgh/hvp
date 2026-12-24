@@ -1,0 +1,42 @@
+{
+ "benchmark": "BOLTANE-ORDERS",
+ "version": "1",
+ "units": [
+  "normalize_digits",
+  "parse_item_line",
+  "price_cart",
+  "delivery_fee",
+  "is_open",
+  "next_open",
+  "merge_slots",
+  "dedupe_events",
+  "loyalty_points",
+  "schedule_slots",
+  "quote_order"
+ ],
+ "files": {
+  "PROMPT_EXTERNAL.md": "104e420ee47450ca0e455899bac2eae3c2c0fdd1581349d6ff8e55c4b6931801",
+  "hidden/dedupe_events.hidden.json": "54c58d3812d590cd7a0ce3121928490d81218fcbcdb51df0a4b78448204ce1a1",
+  "hidden/delivery_fee.hidden.json": "19fa77652e6ac5a9506fbf29590c35a5a7780d2a552e90a54c9f39f6d72b12ec",
+  "hidden/is_open.hidden.json": "dfa0b9bbeb80398f404cba603722505985b22659fa08b5b2f9486553e235afbb",
+  "hidden/loyalty_points.hidden.json": "d1b19025c5ac019e23829415fc7ede9269c80648d05f54ef26e22c6f1973df98",
+  "hidden/merge_slots.hidden.json": "45472ab6319a356406ee440c78cedaaca2f83e335ea02977a9e0689fd560e367",
+  "hidden/next_open.hidden.json": "9fb3dfc1a34e496d80849dbe5c28962d9fa35f35c0d68633b02e78b11ec0a4f6",
+  "hidden/normalize_digits.hidden.json": "805502bfc1af4d50fc7b8f6bdbc2547af4b2c765878a759b49c7757c5a2b5c07",
+  "hidden/parse_item_line.hidden.json": "a7fa3f3468abd02c364b1bd5b45d40051feac905f583c476148e3983c48cd814",
+  "hidden/price_cart.hidden.json": "e633014ebfb00dc4dfb59670ec6448e43e4ba693f2ec93167c279d9b30f317ab",
+  "hidden/quote_order.hidden.json": "862b91cd2483d2fd602a86411b323eb6fcb6f072664951df5e3b940c2145dd3b",
+  "hidden/schedule_slots.hidden.json": "85cdfacaf65a344b197781d9d6fe140d18723846e34d6a72e2fa5b485de11244",
+  "tasks/dedupe_events.task.json": "604a804e7a976308524ed46274e78c9f3a9bd0eec92cdefc4a0115aabe58fd8c",
+  "tasks/delivery_fee.task.json": "fb9a04056a4a57818421166ec7fd1a73d202bd0702f053e45d3e8e902c3f37b3",
+  "tasks/is_open.task.json": "0c058e3586d669007f264ced4acf0ef2f826b239b911c49b14a98bba863f5d27",
+  "tasks/loyalty_points.task.json": "eb950e12068ce3589a3c2d1d544c935f006c31f14c8becd480ae4d51cf2fd751",
+  "tasks/merge_slots.task.json": "de5a483f40b3e19fc18961bf7bc446bbe04985fc030934dfe5decbcfdafffeaf",
+  "tasks/next_open.task.json": "1ba91d4f31ade56a32a85e0dc1c8cf5cffe39a05d1b3438d5e49c397cfd693d8",
+  "tasks/normalize_digits.task.json": "f0a850c876538724b31e4aa87fef596cc032ee1d0dd02c8e2d02bdad9bd39a0f",
+  "tasks/parse_item_line.task.json": "e4d667ac9a05f15c7375eb4cfdff784725dd8ac62b6adfb9cd0127a6275681a9",
+  "tasks/price_cart.task.json": "ea0a355cfb2176b3d3d3d20baaa5a57c029ea4b86620b1275828e53334add8e1",
+  "tasks/quote_order.task.json": "448f60c5cbd0aeedd0c9c83803bf85cc2c775c561d1c9269d0003a0188170c09",
+  "tasks/schedule_slots.task.json": "f1ef37e8a8f9ec2fda3915ba2c29e9a9947832652d3e53af6924ccee2c386b6d"
+ }
+}

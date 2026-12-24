@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "id": "write_tests",
+  "title": "Write tests",
+  "version": "1.0.0",
+  "description": "Write tests for existing code. Quality is measured by mutation score, not by test count or coverage alone.",
+  "triggers": {
+    "examples": [
+      "write pytest tests for the pricing module",
+      "add unit tests for parse_message"
+    ],
+    "negatives": [
+      "fix the failing test",
+      "optimize this function"
+    ]
+  },
+  "slots": [
+    {
+      "name": "target",
+      "kind": "string",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "framework",
+      "kind": "enum",
+      "required": false,
+      "span_required": true,
+      "values": [
+        "pytest",
+        "unittest",
+        "jest"
+      ],
+      "default": "pytest"
+    },
+    {
+      "name": "goals",
+      "kind": "free_text",
+      "required": false,
+      "span_required": true
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "cases",
+      "title": "Test cases",
+      "role_tag": "glue",
+      "deps": [],
+      "difficulty_prior": 0.35,
+      "pure": false
+    },
+    {
+      "key": "helpers",
+      "title": "Fixtures/helpers",
+      "role_tag": "glue",
+      "deps": [],
+      "difficulty_prior": 0.3,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "reference_impl"
+    ],
+    "test_generation": "Tests must pass on the current code and kill at least the configured fraction of automatically generated mutants.",
+    "required_inputs": [
+      "the code under test"
+    ],
+    "min_examples": 0
+  },
+  "gates": {
+    "disabled": [
+      "differential"
+    ]
+  },
+  "e2e": {
+    "kind": "none"
+  },
+  "risk": {
+    "prior": 0.2
+  }
+}

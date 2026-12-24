@@ -1,0 +1,434 @@
+{
+ "schema_version": "1.0",
+ "id": "wa_chunk",
+ "lang": "python",
+ "function": "wa_chunk",
+ "params": [
+  "text",
+  "limit"
+ ],
+ "spec": "wa_chunk(text, limit) splits a long message into numbered parts that each fit a chat-message limit and returns a list of str. text is a str with at least one non-whitespace character (text.strip() is not empty) and at most 20000 characters; limit is an int (a bool never counts as an int) with 20 <= limit <= 4096. All lengths are counted with len(). ValueError for any violation of this, and also when no consistent number of parts exists (see below).\nIf len(text) <= limit the result is [text] exactly as given (no numbering, no stripping).\nOtherwise the message is cut into n parts, n >= 2, and part number i (1-based) is its piece of text followed by the suffix ' (i/n)': a space, an opening parenthesis, i, a slash, n and a closing parenthesis, the numbers in decimal without padding. The room of part i is limit - len(suffix_i); a piece never exceeds its room, so a part never exceeds `limit`.\nFor a given n the pieces are produced greedily from `rest`, which starts as text.lstrip() (str.lstrip(): all leading whitespace is removed). While rest is not empty, make part i = 1, 2, 3, ...: the procedure FAILS for this n if i > n or if the room of part i is smaller than 1. If len(rest) <= room, the piece is rest.rstrip() and rest becomes empty. Otherwise a cut position p with 1 <= p <= room is chosen as follows. Break positions come in three kinds, listed from the most to the least preferred: kind 1, positions p >= 2 where rest[p-2:p] == '\\n\\n' (the cut comes right after a blank line); kind 2, positions where rest[p-1] == '\\n'; kind 3, positions where rest[p-1] == ' ' (a plain space only). Take the most preferred kind that has at least one position in 1..room and, within that kind, the LARGEST such position; if no kind has a position, p = room. The piece is rest[:p].rstrip() and rest becomes rest[p:].lstrip() (so no part starts or ends with whitespace and no part is empty). When rest is empty the procedure succeeds for this n if exactly n parts were made, otherwise it fails.\nThe number of parts n is the smallest integer in 2..9999 for which the procedure succeeds (if there is none: ValueError), and part i of the result is piece_i + suffix_i.",
+ "difficulty": 0.9,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string",
+  "datetime",
+  "heapq",
+  "fractions"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "hello",
+    20
+   ],
+   "expected": {
+    "ok": [
+     "hello"
+    ]
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "  hi  ",
+    20
+   ],
+   "expected": {
+    "ok": [
+     "  hi  "
+    ]
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "   ",
+    100
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "x",
+    10
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    20
+   ],
+   "expected": {
+    "ok": [
+     "aaaaaaaaaaaaaa (1/4)",
+     "aaaaaaaaaaaaaa (2/4)",
+     "aaaaaaaaaaaaaa (3/4)",
+     "aaaaaaaa (4/4)"
+    ]
+   }
+  },
+  {
+   "id": "g6",
+   "args": [
+    "Dear customer,\n\nYour order is ready for pickup.\nPlease bring the receipt. Thanks!",
+    40
+   ],
+   "expected": {
+    "ok": [
+     "Dear customer, (1/3)",
+     "Your order is ready for pickup. (2/3)",
+     "Please bring the receipt. Thanks! (3/3)"
+    ]
+   }
+  },
+  {
+   "id": "g7",
+   "args": [
+    "word word word word word word word word word word word word word word ",
+    24
+   ],
+   "expected": {
+    "ok": [
+     "word word word (1/5)",
+     "word word word (2/5)",
+     "word word word (3/5)",
+     "word word word (4/5)",
+     "word word (5/5)"
+    ]
+   }
+  },
+  {
+   "id": "g8",
+   "args": [
+    "one two three four five six seven eight nine ten",
+    25
+   ],
+   "expected": {
+    "ok": [
+     "one two three four (1/3)",
+     "five six seven (2/3)",
+     "eight nine ten (3/3)"
+    ]
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "of, كولا برجر pickup\n\nxxxxxxxxxxxx a hello تم \na. the\n\n\n🍔  delivery\n\nبرجر\tpickup تم ",
+    100
+   ]
+  },
+  {
+   "args": [
+    "ready\ta\nxxxxxxxxxxxx   ",
+    160
+   ]
+  },
+  {
+   "args": [
+    " a. pickup  of\tthe a\npickup\tطلبك of تم  the كولا  🍔\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy طلبك \nشكرا\tتم  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nشكرا  the برجر طلبك\n\nشكرا\n\n\ndelivery  a \nhello, ok.  ready\n\n\na order \npickup, طلبك, xxxxxxxxxxxx. ready\tof hello  order \norder. xxxxxxxxxxxx كولا  شكرا. كولا\n\n\nشكرا, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, ready, تم pickup طلبك ok.\norder\n\n\nxxxxxxxxxxxx\nok.\n\nتم. ok.\n\n\nok.  برجر, برجر\n\n\nطلبك hello ok. delivery  ",
+    160
+   ]
+  },
+  {
+   "args": [
+    "a\n\n\nok.\n\npickup\n\n\nكولا ok.  🍔  شكرا  the, a \npickup\nhello xxxxxxxxxxxx \ndelivery\txxxxxxxxxxxx \nxxxxxxxxxxxx, شكرا ready. ready  تم\nxxxxxxxxxxxx\nready\nكولا طلبك\n\nxxxxxxxxxxxx, hello of\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  طلبك\norder\tشكرا, a\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  كولا\n\n\nطلبك\thello. pickup\ta  طلبك\n\n\nطلبك\n\nthe\nكولا \nكولا hello ok.\nhello\n\n\nxxxxxxxxxxxx  the. pickup\n\nكولا. hello\nthe  ready pickup كولا برجر\n\n\na \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \npickup\n\nthe \nof\nhello \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy 🍔\n\npickup\n\n\ndelivery \nكولا\n\norder\nتم  of\n\n\nok., 🍔 كولا delivery\n\n\nتم\n\na\n\norder  طلبك\n\n\nتم تم \nxxxxxxxxxxxx\n\nبرجر xxxxxxxxxxxx برجر, ok.\n\nok.\n\nof\n\nready, pickup xxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy the. pickup\n\nشكرا شكرا 🍔\nشكرا\txxxxxxxxxxxx  the شكرا\nطلبك. the, 🍔  ready hello \nok.  xxxxxxxxxxxx. ready  شكرا  برجر, تم\n\n\nتم كولا\n\n\nthe\n\nتم \nطلبك the \nhello\n\na\n\n\nتم \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. ",
+    21
+   ]
+  },
+  {
+   "args": [
+    "\nبرجر pickup of\n\nof\n\nxxxxxxxxxxxx\n\n🍔 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nشكرا, 🍔 pickup order \ndelivery\tthe\n\n\nطلبك\n\n🍔. xxxxxxxxxxxx, برجر. the  تم pickup hello, order. طلبك order, order\n\nhello. a طلبك, the  ",
+    25
+   ]
+  },
+  {
+   "args": [
+    "xxxxxxxxxxxx\n\n\n🍔\n\n\nتم, delivery\tكولا ready  برجر  كولا\n\n\na pickup\na \nready \nتم\n\nof yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy xxxxxxxxxxxx \nبرجر\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy pickup\nready\n\nok.. a, شكرا of\n\n\nبرجر, ready  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nhello of كولا, a\nxxxxxxxxxxxx\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nطلبك\nof\tشكرا \nتم\tكولا\n\n\nشكرا. a  ready yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\tpickup طلبك hello  طلبك \nبرجر, طلبك \norder, كولا شكرا\n\n\nشكرا تم\tطلبك\n🍔, hello hello  delivery order  🍔\n",
+    50
+   ]
+  },
+  {
+   "args": [
+    "xxxxxxxxxxxx, of \na برجر\n\n\ndelivery yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, delivery\ndelivery  ",
+    50
+   ]
+  },
+  {
+   "args": [
+    "ready\n\n\nready\thello كولا\n\n\nطلبك xxxxxxxxxxxx  شكرا\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, the ok.\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, order\n\nطلبك كولا \npickup\t",
+    50
+   ]
+  },
+  {
+   "args": [
+    "كولا\n\nxxxxxxxxxxxx\nتم\nready order\n\n\nكولا\n\nتم. تم ",
+    64
+   ]
+  },
+  {
+   "args": [
+    "\nhello  ",
+    80
+   ]
+  },
+  {
+   "args": [
+    "  \t🍔 \n",
+    160
+   ]
+  },
+  {
+   "args": [
+    "\nxxxxxxxxxxxx delivery, شكرا \nتم, hello\n\n\na\n\n\nطلبك 🍔 a شكرا\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nok.\n\n\nxxxxxxxxxxxx, ready\n\n\n🍔\tبرجر كولا pickup\n\n\nok.. كولا 🍔. برجر\n\n\norder \norder. hello order\nكولا\nok.\ndelivery ready the xxxxxxxxxxxx \nxxxxxxxxxxxx\tبرجر. a \nof\tok., xxxxxxxxxxxx  كولا. ready \ndelivery. شكرا\tتم \nof. برجر\n\nبرجر\norder, xxxxxxxxxxxx\n\nxxxxxxxxxxxx\n\n\nof برجر\npickup\npickup ready\tكولا xxxxxxxxxxxx \nready\n\n\nof\tتم\t",
+    160
+   ]
+  },
+  {
+   "args": [
+    "\ndelivery \nof\tpickup  ready  the\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. pickup\tthe  ",
+    30
+   ]
+  },
+  {
+   "args": [
+    "the\tكولا  delivery ",
+    300
+   ]
+  },
+  {
+   "args": [
+    "طلبك\nxxxxxxxxxxxx, 🍔, برجر, delivery\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ready  برجر\n🍔  of ready, delivery ok., of hello yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy 🍔\n\nبرجر\nxxxxxxxxxxxx\tpickup the\nكولا, طلبك\torder\tتم  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, pickup\norder شكرا of \nكولا\na \nشكرا\tpickup\nxxxxxxxxxxxx  order order, تم\n\nready\n\nof. 🍔\ndelivery \ndelivery hello شكرا\n\npickup delivery ok.\n\n\nبرجر \ndelivery, ok. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \npickup\torder\n\nok., تم\t🍔 pickup. a برجر \n",
+    64
+   ]
+  },
+  {
+   "args": [
+    "🍔 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nthe\nxxxxxxxxxxxx, تم, كولا طلبك\n\npickup \nطلبك pickup. طلبك \nready. delivery \nطلبك. كولا a\na طلبك\ta ok. \nthe\n\nok.\n\nطلبك\n\n\npickup\thello\tthe \n🍔 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. of\tكولا\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, 🍔\n\nكولا  of\tكولا طلبك of delivery, طلبك. delivery the of\ndelivery \nok.\nhello, ok.  طلبك\n\npickup 🍔\n\n\npickup 🍔\nthe\n\nبرجر. برجر. delivery \nhello\n🍔. تم  a hello  ",
+    21
+   ]
+  },
+  {
+   "args": [
+    "تم \nready pickup  🍔\tبرجر order\na. طلبك  برجر شكرا\nكولا\n\n\norder. كولا\norder\nof, تم. برجر\n\n\nكولا. the pickup. delivery\n\n\ndelivery \nشكرا yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy of \nready\n\n\na  pickup\n\n\nشكرا, ok.\nxxxxxxxxxxxx  of. كولا\n\n\nكولا\txxxxxxxxxxxx, 🍔 \nxxxxxxxxxxxx\n\n\ndelivery. the. xxxxxxxxxxxx\ta yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy pickup\n\nof. ok., طلبك  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\thello xxxxxxxxxxxx\n\nتم  طلبك  تم\tready  hello the\n\n\nready\tطلبك\t🍔  شكرا, order\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nthe\tok. \norder كولا\n\n\nشكرا\tتم\nhello\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy the. كولا of, ok.  a  xxxxxxxxxxxx\nxxxxxxxxxxxx\n\nبرجر, order\tتم \nكولا\n\n\nشكرا. hello. طلبك\npickup. delivery \nhello yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\npickup\n\npickup\tready  a. تم. برجر. pickup yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\norder كولا pickup\n\n\na yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nبرجر  برجر\txxxxxxxxxxxx شكرا\tof\tpickup  برجر\n\n\nxxxxxxxxxxxx\nطلبك\n\n\na  ok.\nthe the \ndelivery  ready\nطلبك\nشكرا delivery \nof \nكولا \n\n",
+    80
+   ]
+  },
+  {
+   "args": [
+    "delivery 🍔\n\n\nكولا \n",
+    80
+   ]
+  },
+  {
+   "args": [
+    "🍔 ",
+    160
+   ]
+  },
+  {
+   "args": [
+    "ready\n\n\nready xxxxxxxxxxxx. طلبك\n\nok.  🍔 برجر\n\norder  شكرا a, a. order, كولا\n\n\nشكرا\npickup شكرا \nhello  a\n\n\nطلبك pickup\n\n\nطلبك 🍔  pickup \norder, order شكرا\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\norder delivery  delivery\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. تم\t🍔  طلبك\n\n\nthe\n\nof, a\n\nبرجر\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  طلبك  delivery. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ready\nبرجر\n\n\nبرجر  تم delivery\nready برجر ok. hello \norder  ready\n\nok.\tof ok.. hello  برجر yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\norder  ",
+    50
+   ]
+  },
+  {
+   "args": [
+    "تم xxxxxxxxxxxx 🍔\nok.. pickup. طلبك. hello, hello ready a\n\nشكرا ready\tof\n\n\nتم \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  🍔\n\nready order\n\nبرجر  a a\tready \norder. ok.\tكولا\n\nhello ok. ok. \n🍔 \nكولا. كولا, طلبك\n\n\nشكرا  of\n\n\npickup\tthe تم \na\n\nxxxxxxxxxxxx. pickup order طلبك delivery\tتم order\n\n\npickup  hello\n\ndelivery\ta a\thello\n\n\nكولا yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\ta كولا\n\n\nok.  a\n🍔 كولا\n\n🍔 ",
+    40
+   ]
+  },
+  {
+   "args": [
+    "برجر\tكولا, ok. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\npickup \nxxxxxxxxxxxx, delivery\nكولا order \nكولا xxxxxxxxxxxx \ndelivery\n\nطلبك the hello xxxxxxxxxxxx \ndelivery a pickup\n\nok.\nxxxxxxxxxxxx\na\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  the ready\n\n\na ok. ready\ta\n\nبرجر\t🍔 طلبك\tبرجر\nكولا\n\n\nxxxxxxxxxxxx. a\norder\n\ndelivery\n\n\nok., شكرا  ok.\n\nتم ready\nتم كولا\t🍔, of, ready  hello\nok., طلبك order\n\n\nشكرا طلبك. ok. pickup  order\n\n\norder, تم. تم\n",
+    100
+   ]
+  },
+  {
+   "args": [
+    "the ",
+    21
+   ]
+  },
+  {
+   "args": [
+    "order\nبرجر\n\n\nof order\nready of طلبك ready\nthe xxxxxxxxxxxx of. ok.\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\tكولا, order\tكولا. order the \nتم \na\tكولا order\txxxxxxxxxxxx\n\nطلبك \nof a\tتم\n\nthe برجر\tok.  xxxxxxxxxxxx\n\nبرجر تم, the\nxxxxxxxxxxxx \nطلبك. of  🍔  order  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, برجر\nشكرا\nthe\n\n\npickup xxxxxxxxxxxx\tthe  ok.\tبرجر\tطلبك. ok.\n\nتم\n\nof, order  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, ready  كولا ready\nكولا\n🍔, \n\n",
+    25
+   ]
+  },
+  {
+   "args": [
+    "تم. ",
+    25
+   ]
+  },
+  {
+   "args": [
+    "  \tready delivery\ndelivery\n\n\n",
+    25
+   ]
+  },
+  {
+   "args": [
+    "the. تم\n\norder\ta ok.  ready كولا  شكرا. hello\n\n\nxxxxxxxxxxxx. a تم \nof  pickup\ndelivery pickup a\n\n\npickup\nof, تم of, برجر, the order. ok.\thello\tطلبك\n\nبرجر 🍔\nشكرا hello, ready. pickup \nتم\nthe\n\nشكرا\n\n\nشكرا\n\na\nشكرا  ready\tpickup, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy برجر, برجر. hello. pickup\torder yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. delivery, ready شكرا ok. 🍔 \nبرجر delivery. pickup\n\n\na\nxxxxxxxxxxxx\n\nhello تم, ",
+    40
+   ]
+  },
+  {
+   "args": [
+    "  \tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nxxxxxxxxxxxx. xxxxxxxxxxxx, 🍔\na\n\n\nof\nok.\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nتم شكرا delivery\n\n\n🍔\n\nof\na, شكرا\tok.\norder ok. \nof, order\tdelivery. شكرا of the. the order\norder\n\n\nطلبك\n\n\nشكرا\n\n\npickup\n\nok. delivery برجر\n\n\nطلبك\n\n\nready\n\nكولا the \nhello\n\na\nxxxxxxxxxxxx\n\n\nشكرا, xxxxxxxxxxxx, order  كولا\ta \nتم. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nof. طلبك\tready\n\nتم طلبك\tdelivery\tبرجر of برجر\n\n\npickup\nشكرا. a\nتم \n🍔 a\nxxxxxxxxxxxx\tكولا\ndelivery\norder\n\nشكرا\n\nready order\n\n\nطلبك شكرا\n\n\nready. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nتم\nhello\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. كولا. hello \nتم. 🍔. the of. برجر\tتم  the\nكولا. order\n\nشكرا  ok.. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, طلبك the\tok. xxxxxxxxxxxx\tبرجر \n🍔\n\n\na  ready طلبك\torder, pickup\n\nتم\n\n\ndelivery ok. ok., of  the, hello\nبرجر \nthe the. pickup, تم\n\n\nبرجر a\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy كولا \nof the a, ok.\n\n\ndelivery, شكرا \npickup xxxxxxxxxxxx طلبك\n\nok.. كولا\tكولا, pickup\ta\n\n\nبرجر. ready\n\n\nthe, تم  ready\n\n\nof شكرا برجر كولا. شكرا\n\n\ndelivery\t🍔 🍔 order\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nتم  the\norder\n\n\nthe\n\nطلبك, pickup, hello. of a 🍔. كولا\n\n\ndelivery \nok. a\tبرجر. pickup ready. of\nok.  🍔\nthe\ta 🍔 order\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy كولا تم كولا شكرا ready  xxxxxxxxxxxx  hello\tتم\n\nxxxxxxxxxxxx\nok. برجر  ready xxxxxxxxxxxx a  ok., delivery of. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ready\npickup\n\nhello yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nthe\ndelivery \nتم\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nكولا, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, pickup pickup ready برجر delivery شكرا. hello pickup\tكولا  شكرا\na. كولا. طلبك \ndelivery\na\tof xxxxxxxxxxxx\nxxxxxxxxxxxx تم\n\nبرجر, ready\n\nthe. order ok.\n\nthe, hello a. شكرا\nكولا the xxxxxxxxxxxx\nok.. order  order 🍔 hello\n\n\nبرجر برجر  hello delivery hello \nxxxxxxxxxxxx. كولا \ndelivery\nready\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nشكرا xxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nxxxxxxxxxxxx \ndelivery \n",
+    100
+   ]
+  },
+  {
+   "args": [
+    "شكرا\na. xxxxxxxxxxxx\n\n\nhello. تم hello\tشكرا. xxxxxxxxxxxx \nبرجر\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy برجر  ready\n\n\nthe\n\n\npickup, hello, ",
+    20
+   ]
+  },
+  {
+   "args": [
+    "🍔, كولا\ndelivery of\tdelivery, شكرا of \nبرجر \n ",
+    300
+   ]
+  },
+  {
+   "args": [
+    "ready  طلبك\n\nبرجر  the  order xxxxxxxxxxxx\nشكرا \nthe, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy تم  hello  order, a \nطلبك hello\n",
+    64
+   ]
+  },
+  {
+   "args": [
+    "كولا طلبك. شكرا. a\thello\n🍔. ok. شكرا  ",
+    100
+   ]
+  },
+  {
+   "args": [
+    "the 🍔, طلبك\nكولا \nready. تم\tof, تم. ",
+    160
+   ]
+  },
+  {
+   "args": [
+    "كولا تم  delivery a\n\n\nready, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \norder a\tبرجر, delivery \nthe, طلبك a \nready\tpickup, طلبك\nok.\n\npickup\n\nطلبك order. طلبك \nبرجر طلبك\tتم \nhello تم. delivery yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nتم\na, برجر, شكرا delivery  تم ready, of\n\n\nready \nready تم delivery\n\na hello\nxxxxxxxxxxxx\npickup \na\n\n🍔\n\n\nشكرا\torder\n\n\nشكرا\n\n\nof. طلبك شكرا yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\norder \npickup, a شكرا. xxxxxxxxxxxx \n🍔 delivery\n🍔\n\nكولا  hello\n\nتم  delivery\tتم, تم ok.\n\nشكرا. pickup\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nof\tthe\n🍔, تم\thello. delivery 🍔 a\n\n\ndelivery\ta\ndelivery \norder\n\n\npickup\n\nشكرا  كولا. order\tdelivery, xxxxxxxxxxxx\n\n\nطلبك order. a \nxxxxxxxxxxxx\n\n🍔  برجر, 🍔 تم a, xxxxxxxxxxxx ready  a\n\nكولا. 🍔 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, pickup order 🍔  برجر, تم\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy 🍔 delivery\n\nthe\tpickup, the\n\npickup, ready, طلبك ok.  order\n\n",
+    20
+   ]
+  },
+  {
+   "args": [
+    "delivery order\n\nready order\n\n\nhello ready\n\nof. hello. ready  order برجر, ready\tpickup\nok. برجر. طلبك\n\nok.\nxxxxxxxxxxxx\tبرجر\n\norder, طلبك, pickup the\nتم \nxxxxxxxxxxxx delivery. xxxxxxxxxxxx \nready \nطلبك\n\nhello  pickup a\t🍔. pickup شكرا, of\n\npickup  شكرا\na order. a\n\nof\nxxxxxxxxxxxx, of order\n\n\nطلبك 🍔. hello شكرا delivery \n🍔 \na\nكولا طلبك\tpickup  ready طلبك\nof\n\n\nبرجر\n\n\nthe xxxxxxxxxxxx. 🍔  a كولا \nok.\n\n\nready\nof  ready برجر \nطلبك  برجر  ok. of\n\n\nok.  a\nبرجر. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \n🍔\txxxxxxxxxxxx, delivery  ready hello yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\tpickup\tready xxxxxxxxxxxx. hello a ready\nطلبك, ready order  طلبك yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  🍔. pickup\tready. كولا ok.  pickup\thello \nof. of \nكولا شكرا\txxxxxxxxxxxx\nطلبك\nready order\nxxxxxxxxxxxx\n\n\nشكرا\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nكولا \nشكرا  a\n\n\nتم\n\n\ndelivery تم\n🍔\tتم\n\n",
+    300
+   ]
+  },
+  {
+   "args": [
+    " of\n\n\nof. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nxxxxxxxxxxxx\tطلبك  a pickup طلبك hello\n\n\nxxxxxxxxxxxx\n\nready \nready ok.. 🍔\n\n\ndelivery\t",
+    40
+   ]
+  },
+  {
+   "args": [
+    "طلبك delivery شكرا\n\n\na. طلبك, the of. 🍔  hello\nok. كولا. تم\n\n\npickup. the\tpickup\n",
+    40
+   ]
+  },
+  {
+   "args": [
+    "of  hello ready\n\nكولا a\n\nok. كولا  order a, ok.  pickup, pickup ok.\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, of\t ",
+    160
+   ]
+  },
+  {
+   "args": [
+    "pickup \nطلبك\n\n\nthe a\n\n\na, طلبك 🍔. of\tdelivery\tdelivery, xxxxxxxxxxxx برجر\nok.\nكولا hello xxxxxxxxxxxx برجر  كولا\ndelivery \nhello \na. pickup, order\n\nxxxxxxxxxxxx\tdelivery. 🍔 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  the  order, pickup\nready\nكولا\n\n\norder طلبك \nxxxxxxxxxxxx the\tthe\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy طلبك\n\nready. order\tready  شكرا\n\nتم كولا  the  طلبك\torder. تم. 🍔\tdelivery\n\n\nof\tof  طلبك طلبك\n\nكولا \nof pickup\nhello. ",
+    80
+   ]
+  },
+  {
+   "args": [
+    "a\n\nبرجر\n🍔, ",
+    100
+   ]
+  },
+  {
+   "args": [
+    " تم\nof\nكولا\n\n\nhello  xxxxxxxxxxxx تم, xxxxxxxxxxxx\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\npickup  🍔 ready of \nبرجر\n\npickup a \nxxxxxxxxxxxx\nof\t🍔, ready\n\nxxxxxxxxxxxx hello \nthe \n🍔 \nكولا كولا\tready  of ok.\nok. \nthe \n ",
+    25
+   ]
+  },
+  {
+   "args": [
+    "of. ready the, تم\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy برجر, تم hello \n",
+    64
+   ]
+  },
+  {
+   "args": [
+    " yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  ok.  of a\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nبرجر  of شكرا. ",
+    80
+   ]
+  },
+  {
+   "args": [
+    "a شكرا, ok.\ta\n\n\na, a\n\n\na \nof برجر \nتم\npickup شكرا\n\n\nتم\norder \npickup\n\nكولا\n\nhello, the 🍔 \n🍔  طلبك  delivery\n\nof. a\n\npickup ok., تم\tok. برجر, xxxxxxxxxxxx\nشكرا\nhello \nok.\nready. xxxxxxxxxxxx\n\n\ndelivery delivery pickup \ndelivery  برجر كولا\n\nhello\nhello pickup\nشكرا. delivery. شكرا\n\n\nthe برجر طلبك. 🍔 the\tready the\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nthe\tتم\n\n\ndelivery \nشكرا, hello\tthe \nطلبك\tof\tطلبك \nthe كولا, a of, order\n\n\nتم\n\nready\n\n\npickup\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy طلبك\n\n\nof\n\n\nطلبك \ndelivery. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy 🍔 of, شكرا\ndelivery, order\n\nتم delivery. of the\n\n\nطلبك  تم  ok.\n\n\na\n\n\nthe\n\nكولا, delivery\tthe\n\nتم\n\nof\tdelivery, pickup xxxxxxxxxxxx \n🍔\nthe تم شكرا delivery a\nok.\n\n\nشكرا\norder \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  ready \nof شكرا delivery pickup\n\nكولا  برجر\nxxxxxxxxxxxx the yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. ",
+    20
+   ]
+  },
+  {
+   "args": [
+    "ok. 🍔 برجر\na. تم\thello\n\nready\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nhello, order pickup. order. 🍔  delivery yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy xxxxxxxxxxxx\n\nxxxxxxxxxxxx\n\n\nok. of\t🍔 \nthe delivery xxxxxxxxxxxx  تم كولا تم\n\n\nhello  ready\tok., برجر\tشكرا\n\n\ndelivery\torder\tpickup 🍔  برجر xxxxxxxxxxxx\npickup, pickup  ready pickup\ta\nكولا شكرا, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nready\n\n\nok.\n\n\npickup\n\npickup a hello, order\n\nطلبك ready, ok., شكرا  xxxxxxxxxxxx. طلبك delivery\nكولا\n\n\nشكرا  كولا\n\nthe \nok.. ok., yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nتم. تم, order  the برجر \na, ready\tpickup. pickup \ndelivery\n\n\nof hello\tready\nتم  شكرا\nتم delivery\nxxxxxxxxxxxx  ok. hello \nthe 🍔 of برجر\nxxxxxxxxxxxx\txxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nhello\nready  delivery. of\nthe \npickup \na\n\n\nready\n\nthe\n\nشكرا\n\n\n🍔 xxxxxxxxxxxx. 🍔\n\nكولا\n\n\na\na\nشكرا, طلبك hello, the \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \npickup\n\n\n🍔 of\nشكرا  طلبك, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy تم order 🍔, ok., hello  كولا طلبك \n🍔 شكرا, hello, 🍔  the, ok., the. of, order\n\norder, كولا  ok. كولا برجر  كولا. ok.\norder, طلبك برجر\n\nبرجر, برجر. طلبك. xxxxxxxxxxxx  of\nhello\n🍔 a طلبك. a. ready شكرا. شكرا hello yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nتم ok.\tpickup\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ok.\n\n\npickup ok.\t🍔. the, طلبك  كولا \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ok.\nhello, طلبك\nبرجر  كولا \na yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. delivery  a \nthe  order. تم  xxxxxxxxxxxx\t🍔 the\nتم ready\n\nتم. order of\n\n\nكولا  طلبك, كولا. of ok.\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. of hello\n\nطلبك delivery\nthe the \ndelivery hello\t🍔 hello delivery كولا  🍔\tof  كولا  طلبك, xxxxxxxxxxxx pickup\n\n🍔, طلبك. xxxxxxxxxxxx\n\n\ndelivery. of\txxxxxxxxxxxx. كولا pickup\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy hello طلبك\tبرجر  the\n\n\nتم, شكرا \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nthe, of \nready\n\nready pickup ok., ok. pickup. xxxxxxxxxxxx order  تم, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy تم\n\n\nxxxxxxxxxxxx ok. \n🍔  ",
+    160
+   ]
+  },
+  {
+   "args": [
+    "\nxxxxxxxxxxxx ok. 🍔. delivery a, ready \npickup\tthe\n\n\n",
+    160
+   ]
+  },
+  {
+   "args": [
+    "the 🍔  🍔 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  delivery hello 🍔\nthe a\thello\n\nok.. of\n\npickup\nxxxxxxxxxxxx \nready ",
+    21
+   ]
+  },
+  {
+   "args": [
+    "\norder yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\txxxxxxxxxxxx كولا\nxxxxxxxxxxxx\torder\nthe, a, شكرا the. ok. xxxxxxxxxxxx  delivery\n\n\na yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\norder\tتم, a\tبرجر. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\npickup yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\tكولا, طلبك \nشكرا, the\nready\torder \nof\n\nشكرا\t",
+    30
+   ]
+  },
+  {
+   "args": [
+    "the\nof طلبك. of\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\norder. طلبك a\txxxxxxxxxxxx ok. \nبرجر\nok.  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\na. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\n🍔, of  تم\npickup تم \ndelivery xxxxxxxxxxxx  برجر\n\n\nready طلبك\tكولا. of, a برجر\t🍔\tthe\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nof \nكولا  برجر, a xxxxxxxxxxxx\tطلبك\n\npickup\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nthe \nتم تم, the xxxxxxxxxxxx, a of برجر, برجر ok.\tكولا yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\na. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nready delivery برجر\n\n\nxxxxxxxxxxxx \norder طلبك \nthe ok.\n\n\nof\nبرجر \norder xxxxxxxxxxxx \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy. برجر\n\nok. the طلبك  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  برجر شكرا\n\n\nof xxxxxxxxxxxx. كولا delivery ok.. hello\n\nhello  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, xxxxxxxxxxxx شكرا\t🍔 the xxxxxxxxxxxx, order. تم\n\n\nتم\ta \nتم\nok., pickup\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \nبرجر تم. yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nready شكرا xxxxxxxxxxxx \nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy of\n\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\nok.\n\nشكرا. of\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n\nبرجر\nشكرا. تم 🍔. كولا\n\n\n🍔 ready pickup\n\nشكرا \nxxxxxxxxxxxx. ",
+    50
+   ]
+  },
+  {
+   "args": [
+    "pickup\n\n\nxxxxxxxxxxxx\n\n\nتم  طلبك. برجر\n\nxxxxxxxxxxxx the\nتم hello the\tطلبك ok. hello, برجر برجر \nof ok.  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy a\n\nكولا  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy \npickup\n\n\nok. طلبك, order\n\nبرجر, طلبك\n\n\nxxxxxxxxxxxx. ready\n\n\nكولا\n\n",
+    64
+   ]
+  }
+ ]
+}

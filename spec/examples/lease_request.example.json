@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261005_0001",
+  "entity": "300",
+  "capability": "codegen_api",
+  "count": 3,
+  "require_distinct_families": true,
+  "exclude_families": [],
+  "exclude_models": [],
+  "min_context_tokens": 16000,
+  "max_output_tokens": 1500,
+  "sensitivity": "internal",
+  "priority": "P2",
+  "latency_class": "standard"
+}

@@ -1,0 +1,11 @@
+{
+  "lease_id": "ls_9f3a1c7e",
+  "outcome": "ok",
+  "http_status": 200,
+  "latency_ms": 4210,
+  "tokens_in": 1700,
+  "tokens_out": 640,
+  "schema_valid": true,
+  "downstream_result": "accepted",
+  "notes": ""
+}

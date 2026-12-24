@@ -1,0 +1,32 @@
+{
+ "composite": "slot_plan",
+ "subs": [
+  {
+   "name": "dedupe_events",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/dedupe_events.task.json",
+   "hidden": "../boltane_orders/hidden/dedupe_events.hidden.json"
+  },
+  {
+   "name": "schedule_slots",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/schedule_slots.task.json",
+   "hidden": "../boltane_orders/hidden/schedule_slots.hidden.json"
+  },
+  {
+   "name": "merge_slots",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/merge_slots.task.json",
+   "hidden": "../boltane_orders/hidden/merge_slots.hidden.json"
+  }
+ ],
+ "glue": {
+  "id": "slot_plan__glue",
+  "task": "decomp/slot_plan.glue.task.json",
+  "hidden": "hidden/slot_plan.hidden.json"
+ },
+ "given_block": {
+  "begin": "# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---",
+  "end": "# --- END GIVEN HELPERS ---"
+ }
+}

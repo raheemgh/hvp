@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "provider_registry.schema.json",
+  "title": "ProviderRegistry",
+  "description": "What the AME gateway knows about each platform. Capacity is accounted per provider (and per account_group), never assumed to scale with account count.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "base_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "api_style": {
+            "const": "openai_compatible"
+          },
+          "account_group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key_ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "name of the secret in the vault, never the secret itself"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/model"
+            },
+            "minItems": 1
+          },
+          "data_policy": {
+            "type": "object",
+            "properties": {
+              "trains_on_data": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              "retention_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "region": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "trains_on_data"
+            ]
+          },
+          "multi_account_allowed": {
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "tos_notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "state": {
+            "enum": [
+              "new",
+              "probation",
+              "active",
+              "disabled"
+            ]
+          },
+          "egress_profile": {
+            "type": "string",
+            "minLength": 1,
+            "description": "name of a profile in deployment.egress.profiles"
+          },
+          "onboarding": {
+            "type": "object",
+            "properties": {
+              "probed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "discovered_models": {
+                "$ref": "common.schema.json#/$defs/count"
+              },
+              "rate_limit_headers_seen": {
+                "type": "boolean"
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "base_url",
+          "api_style",
+          "account_group",
+          "key_ref",
+          "models",
+          "data_policy",
+          "multi_account_allowed",
+          "state",
+          "egress_profile"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "providers"
+  ],
+  "$defs": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "$ref": "common.schema.json#/$defs/family"
+        },
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 1024
+        },
+        "supports": {
+          "type": "object",
+          "properties": {
+            "json_mode": {
+              "type": "boolean"
+            },
+            "tools": {
+              "type": "boolean"
+            },
+            "streaming": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "classify",
+              "plan",
+              "slot_fill",
+              "test_write",
+              "codegen_api",
+              "codegen_data",
+              "codegen_glue",
+              "codegen_ui",
+              "codegen_algo",
+              "repair",
+              "review",
+              "adversarial_test"
+            ]
+          },
+          "minItems": 1
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "rpm": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rpd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "tpm": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "tpd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rpm"
+          ]
+        },
+        "reset": {
+          "enum": [
+            "utc_midnight",
+            "rolling_24h",
+            "rolling_60s",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "probation",
+            "active",
+            "degraded",
+            "disabled",
+            "removed"
+          ]
+        },
+        "canary": {
+          "type": "object",
+          "properties": {
+            "pass_rate": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "last_run_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "request_options": {
+          "type": "object",
+          "description": "Extra fields merged into every chat request body for this endpoint (for example OpenRouter's reasoning or usage options). model, messages and stream can never be overridden."
+        },
+        "price": {
+          "type": "object",
+          "description": "USD per million tokens. Its presence marks the endpoint as PAID: it is never picked as an 'any family' fallback and every call counts against HVP_MAX_SPEND_USD.",
+          "properties": {
+            "in_per_mtok": {
+              "type": "number",
+              "minimum": 0
+            },
+            "out_per_mtok": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "in_per_mtok",
+            "out_per_mtok"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "context_tokens",
+        "capabilities",
+        "limits",
+        "reset",
+        "status"
+      ]
+    }
+  }
+}

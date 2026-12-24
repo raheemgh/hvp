@@ -1,0 +1,157 @@
+{
+  "phase1": {
+    "s_min": 0.7,
+    "s_dual": true,
+    "s_confirm": true,
+    "retrieval": {
+      "method": "tfidf_cosine",
+      "sim_hi": 0.7,
+      "sim_lo": 0.3
+    },
+    "classification": {
+      "max_votes": 3
+    },
+    "checks": {
+      "trigger_s_below": 0.88,
+      "trigger_sim_below": 0.75,
+      "contradiction": true,
+      "multi_intent": true,
+      "roundtrip": false
+    },
+    "slots": {
+      "models": 2,
+      "injection_scan": true
+    },
+    "preview": {
+      "mode": "adaptive",
+      "min_units": 6
+    },
+    "novel_policy": "claude_contract"
+  },
+  "phase2": {
+    "candidates": 3,
+    "manifest_min_units": 6,
+    "tests": {
+      "dual_writers": true,
+      "stub_check": true,
+      "mutation_boost": false,
+      "flaky_reruns": 3,
+      "quarantine_unresolved": true,
+      "golden_authoritative": true,
+      "fallback_best_golden": true,
+      "hardcode_gate": true
+    },
+    "differential": {
+      "min_inputs": 200,
+      "tie_break": "lint_then_family_rank",
+      "agreed_requires_distinct_families": true,
+      "split_search": {
+        "max_inputs": 1500,
+        "max_found": 20,
+        "deadline_s": 30.0,
+        "seed": 20261204
+      }
+    },
+    "repair": {
+      "ladder": [
+        "alt_free",
+        "strong_free",
+        "paid_mid",
+        "claude"
+      ],
+      "max_rungs": 4
+    },
+    "unit_max_wall_s": 600
+  },
+  "phase3": {
+    "thr_unit": 0.65,
+    "thr_run": 0.7,
+    "topk": {
+      "frac": 0.25,
+      "min_units": 6,
+      "escalate": true
+    },
+    "risk_weights": {
+      "difficulty": 0.45,
+      "single_candidate_passed": 0.2,
+      "differential_disagreement": 0.2,
+      "per_repair": 0.1,
+      "tests_disputed": 0.2,
+      "plan_dispute": 0.15,
+      "novel": 0.3,
+      "trusted_discount": 0.0,
+      "test_strength": 0.0
+    },
+    "fresh_eyes": {
+      "enabled": false,
+      "min_risk": 0.4
+    },
+    "repair_budget": 4,
+    "clean_room_timeout_s": 600,
+    "escalation": {
+      "mode": "manual_packet"
+    },
+    "flagging": {
+      "single_pass": false,
+      "diff_disagreement": true,
+      "repaired_min": 0,
+      "flaky": true,
+      "same_family_agreement": true,
+      "tests_disputed": false,
+      "known_failing": true,
+      "hard_difficulty": null,
+      "llm_only_oracle": true,
+      "monolithic": true,
+      "flaky_min_fraction": 0.25
+    }
+  },
+  "budgets": {
+    "normal": {
+      "max_llm_calls": 70
+    },
+    "large": {
+      "max_llm_calls": 120
+    },
+    "project": {
+      "max_llm_calls": 200
+    },
+    "max_wall_s": 1800,
+    "max_claude_calls": 3
+  },
+  "ame": {
+    "reserve_fraction_p0": 0.2,
+    "breaker": {
+      "failures": 3,
+      "window_s": 300,
+      "open_s": 120
+    },
+    "canary_interval_h": 24,
+    "ewma_alpha": 0.1,
+    "lease_ttl_s": 120,
+    "probation": {
+      "traffic_cap_fraction": 0.1,
+      "promote_after_successes": 20,
+      "min_canary_pass_rate": 0.8,
+      "default_rpm_unknown": 5
+    },
+    "egress": {
+      "health_interval_s": 30
+    }
+  },
+  "workers": {
+    "concurrency": 1,
+    "limits": {
+      "cpu_cores": 2,
+      "memory_mb": 1024,
+      "wall_s": 300,
+      "pids": 256,
+      "disk_mb": 512
+    },
+    "warm_pool": true
+  },
+  "pilot": {
+    "audit_initial_tasks": 100,
+    "audit_initial_fraction": 1.0,
+    "audit_steady_fraction": 0.2
+  }
+}

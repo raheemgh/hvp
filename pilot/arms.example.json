@@ -1,0 +1,89 @@
+{
+ "tasks_dir": "pilot/tasks",
+ "hidden_dir": "pilot/hidden",
+ "repeats": 3,
+ "prices": "pilot/prices.json",
+ "_note": "Replace family names with the ones in the probe table (column family). Config B/C need a registry that ALSO contains your paid providers (see pilot/registry.paid.example.json).",
+ "arms": [
+  {
+   "name": "A0_free_single",
+   "mode": "single",
+   "registry": "registry.free.probed.json",
+   "family": "gptoss"
+  },
+  {
+   "name": "A1_free_loop",
+   "mode": "hvp",
+   "profile": "loop",
+   "registry": "registry.free.probed.json",
+   "workers": [
+    "gptoss"
+   ],
+   "thinker": "gptoss"
+  },
+  {
+   "name": "A2_free_vote",
+   "mode": "hvp",
+   "profile": "vote",
+   "registry": "registry.free.probed.json",
+   "workers": [
+    "gptoss",
+    "nemotron",
+    "qwen"
+   ],
+   "thinker": "gptoss"
+  },
+  {
+   "name": "A3_free_full",
+   "mode": "hvp",
+   "profile": "full",
+   "registry": "registry.free.probed.json",
+   "workers": [
+    "gptoss",
+    "nemotron",
+    "qwen"
+   ],
+   "thinker": "gptoss"
+  },
+  {
+   "name": "B_thinker_cheap_paid",
+   "mode": "hvp",
+   "profile": "full",
+   "registry": "registry.b.json",
+   "workers": [
+    "gptoss",
+    "nemotron",
+    "qwen"
+   ],
+   "thinker": "CHEAPFAM"
+  },
+  {
+   "name": "C_thinker_top",
+   "mode": "hvp",
+   "profile": "full",
+   "registry": "registry.c.json",
+   "workers": [
+    "CHEAPFAM1",
+    "CHEAPFAM2",
+    "CHEAPFAM3"
+   ],
+   "thinker": "TOPFAM"
+  },
+  {
+   "name": "S_top_single",
+   "mode": "single",
+   "registry": "registry.c.json",
+   "family": "TOPFAM"
+  },
+  {
+   "name": "S_top_loop",
+   "mode": "hvp",
+   "profile": "loop",
+   "registry": "registry.c.json",
+   "workers": [
+    "TOPFAM"
+   ],
+   "thinker": "TOPFAM"
+  }
+ ]
+}

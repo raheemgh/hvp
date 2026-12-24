@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job_result.schema.json",
+  "title": "JobResult",
+  "description": "Worker answer. Any non-empty policy_violations or network_attempts > 0 fails the job regardless of exit code.",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed",
+        "timeout",
+        "oom",
+        "killed",
+        "rejected"
+      ]
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "wall_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cpu_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "peak_mem_mb": {
+      "type": "number",
+      "minimum": 0
+    },
+    "stdout_tail": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "stderr_tail": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "tests": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "failed": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "errors": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "skipped": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 600
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ]
+          },
+          "maxItems": 50
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "failed",
+        "errors"
+      ]
+    },
+    "coverage": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "line": {
+          "$ref": "common.schema.json#/$defs/score01"
+        },
+        "branch": {
+          "$ref": "common.schema.json#/$defs/score01"
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "$ref": "common.schema.json#/$defs/safe_path"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "bytes": {
+            "$ref": "common.schema.json#/$defs/count"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ]
+      }
+    },
+    "network_attempts": {
+      "$ref": "common.schema.json#/$defs/count"
+    },
+    "policy_violations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "job_id",
+    "status",
+    "exit_code",
+    "started_at",
+    "finished_at",
+    "wall_s",
+    "network_attempts",
+    "policy_violations"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "id": "split_bill",
+  "lang": "python",
+  "function": "split_bill",
+  "params": ["total", "n"],
+  "spec": "split_bill(total, n): split `total` cents among `n` people as evenly as possible. Return a list of n integers that sums to total; the first (total mod n) people each pay one cent more. Raise ValueError if n < 1 or total < 0.",
+  "difficulty": 0.3,
+  "allowed_imports": [],
+  "allowed_exceptions": ["ValueError"],
+  "golden": [
+    {"id": "g1", "args": [100, 3], "expected": {"ok": [34, 33, 33]}},
+    {"id": "g2", "args": [10, 4], "expected": {"ok": [3, 3, 2, 2]}},
+    {"id": "g3", "args": [0, 2], "expected": {"ok": [0, 0]}},
+    {"id": "g4", "args": [5, 0], "expected": {"exc": "ValueError"}}
+  ],
+  "extra_inputs": [{"args": [7, 7]}, {"args": [1, 3]}, {"args": [999, 10]}]
+}

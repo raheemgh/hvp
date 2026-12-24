@@ -1,0 +1,27 @@
+{
+ "benchmark": "BOLTANE-HARD",
+ "version": "1",
+ "units": [
+  "cron_next",
+  "kitchen_plan",
+  "loyalty_ledger",
+  "inventory_alloc",
+  "a1_range",
+  "quote_v2"
+ ],
+ "files": {
+  "PROMPT_EXTERNAL.md": "ec630d18c12cf0e516447097896d46d121b8af7e07df7a2fb804f32b6c284f23",
+  "hidden/a1_range.hidden.json": "c9efc3baa8d9f26234944e2a65afe44ae81de30d978da846fb404380f8ac3452",
+  "hidden/cron_next.hidden.json": "31ab14f2ea53783d8284b9a599a0e0baf52c60877d63277bf3a3f4e90146882a",
+  "hidden/inventory_alloc.hidden.json": "0d24e66a4cf11be6568a7b28e078f471698a6ee8d5e177ce05196b156e636ecf",
+  "hidden/kitchen_plan.hidden.json": "b5baad446324104e84ff0a90bfe9f86bc544223d598309ea8de69e6856cd74ca",
+  "hidden/loyalty_ledger.hidden.json": "c67fe1112c939de65f90f6581b99a0992099334cbe5d3a6d738e7e022a38a315",
+  "hidden/quote_v2.hidden.json": "ae73f8db4e9db7e797e0f04d9846dbef526aaf2deeba189d0b2124270c3c7440",
+  "tasks/a1_range.task.json": "d8ec43dff36e4ba5db39add96eb853fb7f78a280c0a93b3cafb65f4ebf518615",
+  "tasks/cron_next.task.json": "3998827c8f9cbc04b8144b1f067e97e788d9c14a03ce91028e90c5c146d0014b",
+  "tasks/inventory_alloc.task.json": "4fcf28b9bfd85659b015b54c8dc407b32403094bbfa2bf596099d37dd6302318",
+  "tasks/kitchen_plan.task.json": "b0d27b9238b242fc95d0494137ccf804f06be1803b6d1e25627f49ec665e94d2",
+  "tasks/loyalty_ledger.task.json": "7a03c2e80b7cd4042d967faff6d808f0bcdcd7a9488c89e9ccf647244d024829",
+  "tasks/quote_v2.task.json": "e51f6cce470cd6782b8369dc2575b411bb3ff8a164999b6362b4fa1ba9e6d59c"
+ }
+}

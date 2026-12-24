@@ -1,0 +1,389 @@
+{
+ "schema_version": "1.0",
+ "id": "parse_command",
+ "lang": "python",
+ "function": "parse_command",
+ "params": [
+  "text"
+ ],
+ "spec": "parse_command(text) parses a chat command. 1) Strip leading and trailing whitespace from text; if nothing is left raise ValueError. 2) If the text starts with '/', remove that single slash. 3) Split what remains on whitespace; if there are no tokens raise ValueError. 4) The first token is the command word; if it contains '@' keep only the part before the first '@' (a bot mention); if the command word is then empty raise ValueError. 5) Return a dict {\"cmd\": <command word lowercased>, \"args\": <list of the remaining tokens, unchanged>}.",
+ "difficulty": 0.5,
+ "allowed_imports": [],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "/orders 5"
+   ],
+   "expected": {
+    "ok": {
+     "cmd": "orders",
+     "args": [
+      "5"
+     ]
+    }
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "/start"
+   ],
+   "expected": {
+    "ok": {
+     "cmd": "start",
+     "args": []
+    }
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "/help me please"
+   ],
+   "expected": {
+    "ok": {
+     "cmd": "help",
+     "args": [
+      "me",
+      "please"
+     ]
+    }
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "hello world"
+   ],
+   "expected": {
+    "ok": {
+     "cmd": "hello",
+     "args": [
+      "world"
+     ]
+    }
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "/Orders 12 pending"
+   ],
+   "expected": {
+    "ok": {
+     "cmd": "orders",
+     "args": [
+      "12",
+      "pending"
+     ]
+    }
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "/fjbeeX"
+   ]
+  },
+  {
+   "args": [
+    " /ebaff@bot "
+   ]
+  },
+  {
+   "args": [
+    "/jg@bot ahiaef ihjajf gfh"
+   ]
+  },
+  {
+   "args": [
+    " /gghgbi  ia"
+   ]
+  },
+  {
+   "args": [
+    "if@bot"
+   ]
+  },
+  {
+   "args": [
+    "/dX fjj aijc"
+   ]
+  },
+  {
+   "args": [
+    "h@bot hgej fahbed cffecd"
+   ]
+  },
+  {
+   "args": [
+    " /dgd  dhdj "
+   ]
+  },
+  {
+   "args": [
+    "fda jf "
+   ]
+  },
+  {
+   "args": [
+    "/cfgi"
+   ]
+  },
+  {
+   "args": [
+    "/dha@x_bot jacee ff "
+   ]
+  },
+  {
+   "args": [
+    " /ieajhc@x_bot "
+   ]
+  },
+  {
+   "args": [
+    "/acad e cf "
+   ]
+  },
+  {
+   "args": [
+    "ieaX eac"
+   ]
+  },
+  {
+   "args": [
+    "ab@x_bot ei j a "
+   ]
+  },
+  {
+   "args": [
+    " /cgacdc"
+   ]
+  },
+  {
+   "args": [
+    "/ifcj  aggagb ggjf"
+   ]
+  },
+  {
+   "args": [
+    "/fdc@x_bot"
+   ]
+  },
+  {
+   "args": [
+    "fbdc  ihfib"
+   ]
+  },
+  {
+   "args": [
+    "  ceaahfX  dffg baca c "
+   ]
+  },
+  {
+   "args": [
+    " /gedidh aaehdh i "
+   ]
+  },
+  {
+   "args": [
+    "  a  hgd hcif hca "
+   ]
+  },
+  {
+   "args": [
+    " /egjgd@bot  efjg"
+   ]
+  },
+  {
+   "args": [
+    "/fjgifX  e jegj gehd "
+   ]
+  },
+  {
+   "args": [
+    "  jhf@bot  hdeabh ijgi "
+   ]
+  },
+  {
+   "args": [
+    "/hjeabhX  dhdg bdbbb "
+   ]
+  },
+  {
+   "args": [
+    "  c@x_bot  haahc"
+   ]
+  },
+  {
+   "args": [
+    "/fbibea@x_bot"
+   ]
+  },
+  {
+   "args": [
+    "/bcheed@x_bot "
+   ]
+  },
+  {
+   "args": [
+    "dbagc  j dd ihbe"
+   ]
+  },
+  {
+   "args": [
+    "/gfjbbX "
+   ]
+  },
+  {
+   "args": [
+    "/hdcgig "
+   ]
+  },
+  {
+   "args": [
+    "  bj dhciff"
+   ]
+  },
+  {
+   "args": [
+    "ec@bot "
+   ]
+  },
+  {
+   "args": [
+    "  igi "
+   ]
+  },
+  {
+   "args": [
+    "fX gabe "
+   ]
+  },
+  {
+   "args": [
+    "ahX  aaaab hbdeg dfeg"
+   ]
+  },
+  {
+   "args": [
+    " /acdidh@bot gghiia "
+   ]
+  },
+  {
+   "args": [
+    "bhd ecjcig fcgii "
+   ]
+  },
+  {
+   "args": [
+    " /fg  jafeb iciae "
+   ]
+  },
+  {
+   "args": [
+    " /ibe@x_bot  jbhjgc"
+   ]
+  },
+  {
+   "args": [
+    "bb "
+   ]
+  },
+  {
+   "args": [
+    " /fccchh@bot ddghda "
+   ]
+  },
+  {
+   "args": [
+    "  gbhfa@x_bot  ddic hce j "
+   ]
+  },
+  {
+   "args": [
+    " /aheeb@bot j icgcch"
+   ]
+  },
+  {
+   "args": [
+    " /eja jjbdjb if "
+   ]
+  },
+  {
+   "args": [
+    "jfdice  ed fiffh "
+   ]
+  },
+  {
+   "args": [
+    " /a  a aifje gcd "
+   ]
+  },
+  {
+   "args": [
+    " /gd  i"
+   ]
+  },
+  {
+   "args": [
+    " /jjbc  chjh"
+   ]
+  },
+  {
+   "args": [
+    " /ejffg gddfce"
+   ]
+  },
+  {
+   "args": [
+    " /bf  jegf i"
+   ]
+  },
+  {
+   "args": [
+    " /hgcg@bot"
+   ]
+  },
+  {
+   "args": [
+    "jhh@x_bot  bfbab ig gaggd"
+   ]
+  },
+  {
+   "args": [
+    "/hg@bot cihhe cdf gcjd"
+   ]
+  },
+  {
+   "args": [
+    "/dd  dd cagdic hccjd "
+   ]
+  },
+  {
+   "args": [
+    "  ha  gfi"
+   ]
+  },
+  {
+   "args": [
+    "/hf@x_bot idgb adf iabceg "
+   ]
+  },
+  {
+   "args": [
+    "/jegiha bghc fhh hf"
+   ]
+  },
+  {
+   "args": [
+    "cX  if"
+   ]
+  }
+ ]
+}

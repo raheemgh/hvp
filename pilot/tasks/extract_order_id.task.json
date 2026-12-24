@@ -1,0 +1,366 @@
+{
+ "schema_version": "1.0",
+ "id": "extract_order_id",
+ "lang": "python",
+ "function": "extract_order_id",
+ "params": [
+  "text"
+ ],
+ "spec": "extract_order_id(text) finds the first order id in a message. Convert text to upper case and search it with the regular expression \\bORD-(\\d{4,10})\\b (so matching is case-insensitive, the id must start at a word boundary and have 4 to 10 digits not followed by another word character). If there is no match return None. Otherwise return 'ORD-' followed by the digits with leading zeros removed and then left-padded with zeros to at least 4 digits ('ord-000123' gives 'ORD-0123'; 'ORD-0000' gives 'ORD-0000').",
+ "difficulty": 0.5,
+ "allowed_imports": [
+  "re"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "my order ord-12345 is late"
+   ],
+   "expected": {
+    "ok": "ORD-12345"
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "ORD-0001"
+   ],
+   "expected": {
+    "ok": "ORD-0001"
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "see ORD-99999 and ORD-11111"
+   ],
+   "expected": {
+    "ok": "ORD-99999"
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "no order here"
+   ],
+   "expected": {
+    "ok": null
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "ORD-123"
+   ],
+   "expected": {
+    "ok": null
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "xORD-085914490148"
+   ]
+  },
+  {
+   "args": [
+    "re:XORD-550702."
+   ]
+  },
+  {
+   "args": [
+    "xORD-8899607804a"
+   ]
+  },
+  {
+   "args": [
+    "xXORD-0954657901a"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD-61823280."
+   ]
+  },
+  {
+   "args": [
+    "xORD 238"
+   ]
+  },
+  {
+   "args": [
+    "xORD 0138."
+   ]
+  },
+  {
+   "args": [
+    "ORD-9608928910a"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD 976764"
+   ]
+  },
+  {
+   "args": [
+    "ord-14325542"
+   ]
+  },
+  {
+   "args": [
+    "see ORD 543632263739 ok"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD 530322"
+   ]
+  },
+  {
+   "args": [
+    "ORD-672568"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD-53706949 ok"
+   ]
+  },
+  {
+   "args": [
+    "xORD 42553."
+   ]
+  },
+  {
+   "args": [
+    "see ord-9a"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-60 ok"
+   ]
+  },
+  {
+   "args": [
+    "order ORD 3"
+   ]
+  },
+  {
+   "args": [
+    "ORD 422507358409."
+   ]
+  },
+  {
+   "args": [
+    "ORD 02290320176"
+   ]
+  },
+  {
+   "args": [
+    "ord-1027526023"
+   ]
+  },
+  {
+   "args": [
+    "order XORD-167852914066"
+   ]
+  },
+  {
+   "args": [
+    "xORD 66958721 ok"
+   ]
+  },
+  {
+   "args": [
+    "XORD-603."
+   ]
+  },
+  {
+   "args": [
+    "order ord-32a"
+   ]
+  },
+  {
+   "args": [
+    "xORD-816282"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-58763556"
+   ]
+  },
+  {
+   "args": [
+    "see ORD 012."
+   ]
+  },
+  {
+   "args": [
+    "see ord-64383714004a"
+   ]
+  },
+  {
+   "args": [
+    "re:ord-88."
+   ]
+  },
+  {
+   "args": [
+    "see ord-103747637."
+   ]
+  },
+  {
+   "args": [
+    "re:ORD 720744a"
+   ]
+  },
+  {
+   "args": [
+    "see ORD 6359837459"
+   ]
+  },
+  {
+   "args": [
+    "re:XORD-95968589"
+   ]
+  },
+  {
+   "args": [
+    "see XORD-79469."
+   ]
+  },
+  {
+   "args": [
+    "xORD 35794975a"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-4017a"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD-671794017."
+   ]
+  },
+  {
+   "args": [
+    "order ORD-37368131a"
+   ]
+  },
+  {
+   "args": [
+    "re:XORD-878127892"
+   ]
+  },
+  {
+   "args": [
+    "ORD-7a"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD-3051814061"
+   ]
+  },
+  {
+   "args": [
+    "order ORD 1274437 ok"
+   ]
+  },
+  {
+   "args": [
+    "ord-3106206193a"
+   ]
+  },
+  {
+   "args": [
+    "xORD-714692186"
+   ]
+  },
+  {
+   "args": [
+    "xORD-91a"
+   ]
+  },
+  {
+   "args": [
+    "ORD-2686a"
+   ]
+  },
+  {
+   "args": [
+    "xORD 93190923728"
+   ]
+  },
+  {
+   "args": [
+    "re:ORD 123425806a"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-105315936"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-17230a"
+   ]
+  },
+  {
+   "args": [
+    "xXORD-000019713a"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-5469 ok"
+   ]
+  },
+  {
+   "args": [
+    "see ORD-50238374366"
+   ]
+  },
+  {
+   "args": [
+    "xord-242517334 ok"
+   ]
+  },
+  {
+   "args": [
+    "see ORD 685268809 ok"
+   ]
+  },
+  {
+   "args": [
+    "xORD 615890"
+   ]
+  },
+  {
+   "args": [
+    "order ORD 8280454548a"
+   ]
+  },
+  {
+   "args": [
+    "ord-291796270"
+   ]
+  },
+  {
+   "args": [
+    "xORD 31."
+   ]
+  }
+ ]
+}

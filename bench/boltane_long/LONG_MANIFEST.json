@@ -1,0 +1,86 @@
+{
+ "units": [
+  {
+   "pack": "boltane_orders",
+   "function": "normalize_digits"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "parse_item_line"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "price_cart"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "delivery_fee"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "is_open"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "next_open"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "merge_slots"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "dedupe_events"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "loyalty_points"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "schedule_slots"
+  },
+  {
+   "pack": "boltane_orders",
+   "function": "quote_order"
+  },
+  {
+   "pack": "boltane_hard",
+   "function": "cron_next"
+  },
+  {
+   "pack": "boltane_hard",
+   "function": "kitchen_plan"
+  },
+  {
+   "pack": "boltane_hard",
+   "function": "loyalty_ledger"
+  },
+  {
+   "pack": "boltane_hard",
+   "function": "inventory_alloc"
+  },
+  {
+   "pack": "boltane_hard",
+   "function": "a1_range"
+  },
+  {
+   "pack": "boltane_hard",
+   "function": "quote_v2"
+  },
+  {
+   "pack": "boltane_hard2",
+   "function": "wa_chunk"
+  },
+  {
+   "pack": "boltane_hard2",
+   "function": "refund_alloc"
+  },
+  {
+   "pack": "boltane_hard2",
+   "function": "expr_eval"
+  }
+ ],
+ "prompt_sha256": "12b3e4aba134ecb5d98f1ddb14b9d0b2684f1fe1f050dac2460327e159e05c74",
+ "sources_sha256": "2732279c38b437ac59cbb29702e17f772902f9aeea2f33aba59dc510b89dc24a"
+}

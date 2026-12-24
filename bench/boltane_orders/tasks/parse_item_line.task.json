@@ -1,0 +1,334 @@
+{
+ "schema_version": "1.0",
+ "id": "parse_item_line",
+ "lang": "python",
+ "function": "parse_item_line",
+ "params": [
+  "line"
+ ],
+ "spec": "parse_item_line(line) reads ONE line of a customer's WhatsApp order and returns [quantity, item_name] (a list with an int and a str). Parsing one order line: first replace Arabic-Indic digits (U+0660..U+0669) and Extended Arabic-Indic digits (U+06F0..U+06F9) by the ASCII digits of the same value anywhere in the line. Split the line into tokens on whitespace (str.split()). A 'quantity token' is a token that is entirely one of: digits only ('3'), digits followed by one marker ('3x', '3X', '3×'), or one marker followed by digits ('x3', 'X3', '×3'); the markers are the characters x, X and ×. Examine the FIRST token: if it is a quantity token, its number is the quantity and the remaining tokens are the rest; otherwise examine the LAST token: if it is a quantity token, its number is the quantity and the tokens before it are the rest; otherwise the quantity is 1 and all tokens are the rest. When the quantity token that was used consisted of digits only, a rest token that is exactly one marker and sits right next to it (the first rest token when the quantity token was first, the last rest token when it was last) is dropped. The item name is the rest tokens joined with single spaces, converted to lower case. ValueError for: a line that is not a str; no tokens at all; an empty rest (nothing is left for the name); a quantity outside 1..99.",
+ "difficulty": 0.5,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "2 x burger"
+   ],
+   "expected": {
+    "ok": [
+     2,
+     "burger"
+    ]
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "Cola 3"
+   ],
+   "expected": {
+    "ok": [
+     3,
+     "cola"
+    ]
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "٣× شاورما دجاج"
+   ],
+   "expected": {
+    "ok": [
+     3,
+     "شاورما دجاج"
+    ]
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "7up"
+   ],
+   "expected": {
+    "ok": [
+     1,
+     "7up"
+    ]
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "fries x 0"
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "x100 cola"
+   ]
+  },
+  {
+   "args": [
+    "2 2"
+   ]
+  },
+  {
+   "args": [
+    "x٣ wrap"
+   ]
+  },
+  {
+   "args": [
+    "wrap x1"
+   ]
+  },
+  {
+   "args": [
+    "7up ×12"
+   ]
+  },
+  {
+   "args": [
+    "۴ x"
+   ]
+  },
+  {
+   "args": [
+    "7up x 2"
+   ]
+  },
+  {
+   "args": [
+    "x1 wrap"
+   ]
+  },
+  {
+   "args": [
+    "  x  "
+   ]
+  },
+  {
+   "args": [
+    "1 7up"
+   ]
+  },
+  {
+   "args": [
+    "شاورما دجاج 1"
+   ]
+  },
+  {
+   "args": [
+    "2 x"
+   ]
+  },
+  {
+   "args": [
+    "X1 cola extra"
+   ]
+  },
+  {
+   "args": [
+    "X12 falafel extra"
+   ]
+  },
+  {
+   "args": [
+    "cola x99"
+   ]
+  },
+  {
+   "args": [
+    "cola x2"
+   ]
+  },
+  {
+   "args": [
+    "12 12"
+   ]
+  },
+  {
+   "args": [
+    "3× falafel"
+   ]
+  },
+  {
+   "args": [
+    "100x x"
+   ]
+  },
+  {
+   "args": [
+    "0× box"
+   ]
+  },
+  {
+   "args": [
+    "7up 1 1"
+   ]
+  },
+  {
+   "args": [
+    "x0 fries"
+   ]
+  },
+  {
+   "args": [
+    "100  salad   "
+   ]
+  },
+  {
+   "args": [
+    "99× shawarma wrap"
+   ]
+  },
+  {
+   "args": [
+    "7up ×100"
+   ]
+  },
+  {
+   "args": [
+    "3 x"
+   ]
+  },
+  {
+   "args": [
+    "X100 7up extra"
+   ]
+  },
+  {
+   "args": [
+    "100 x x"
+   ]
+  },
+  {
+   "args": [
+    "٣ ٣"
+   ]
+  },
+  {
+   "args": [
+    "fries ۴"
+   ]
+  },
+  {
+   "args": [
+    "box 0x"
+   ]
+  },
+  {
+   "args": [
+    "fries 100 100"
+   ]
+  },
+  {
+   "args": [
+    "WRAP 12"
+   ]
+  },
+  {
+   "args": [
+    "x x 0"
+   ]
+  },
+  {
+   "args": [
+    "box ×3"
+   ]
+  },
+  {
+   "args": [
+    "cola ۴"
+   ]
+  },
+  {
+   "args": [
+    "shawarma wrap x10"
+   ]
+  },
+  {
+   "args": [
+    "salad 3"
+   ]
+  },
+  {
+   "args": [
+    "شاورما دجاج x99"
+   ]
+  },
+  {
+   "args": [
+    "falafel x"
+   ]
+  },
+  {
+   "args": [
+    "SHAWARMA WRAP 100"
+   ]
+  },
+  {
+   "args": [
+    "BOX ٣"
+   ]
+  },
+  {
+   "args": [
+    "x1 box"
+   ]
+  },
+  {
+   "args": [
+    "12 x 12"
+   ]
+  },
+  {
+   "args": [
+    "10 cola"
+   ]
+  },
+  {
+   "args": [
+    "3 shawarma wrap"
+   ]
+  },
+  {
+   "args": [
+    "×10 fries"
+   ]
+  },
+  {
+   "args": [
+    "x ۴ ۴"
+   ]
+  },
+  {
+   "args": [
+    "100 x cola"
+   ]
+  },
+  {
+   "args": [
+    "x3 شاورما دجاج"
+   ]
+  }
+ ]
+}

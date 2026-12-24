@@ -1,0 +1,322 @@
+{
+ "schema_version": "1.0",
+ "id": "normalize_digits",
+ "lang": "python",
+ "function": "normalize_digits",
+ "params": [
+  "text"
+ ],
+ "spec": "normalize_digits(text) returns text with Arabic digits converted to ASCII. Every character in the Arabic-Indic range U+0660..U+0669 and in the Extended Arabic-Indic range U+06F0..U+06F9 is replaced by the ASCII digit of the same value. The Arabic decimal separator U+066B is replaced by '.', and the Arabic thousands separator U+066C is removed. Every other character is left exactly as it is (ASCII digits, spaces, Latin and Arabic letters, punctuation, newlines). ValueError if text is not a str.",
+ "difficulty": 0.15,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "٣٥٫٥٠"
+   ],
+   "expected": {
+    "ok": "35.50"
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "Total: ١٬٢٠٠ SAR"
+   ],
+   "expected": {
+    "ok": "Total: 1200 SAR"
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "room ۱۲۳ / floor 4"
+   ],
+   "expected": {
+    "ok": "room 123 / floor 4"
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "abc"
+   ],
+   "expected": {
+    "ok": "abc"
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    5
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "ش4X٧٢ش۵٫"
+   ]
+  },
+  {
+   "args": [
+    "٣٬4٠٠"
+   ]
+  },
+  {
+   "args": [
+    "3"
+   ]
+  },
+  {
+   "args": [
+    "۷٤ش,۰Z٤3٣"
+   ]
+  },
+  {
+   "args": [
+    "2٨,,8٩رc٨"
+   ]
+  },
+  {
+   "args": [
+    "8٢c3۰8"
+   ]
+  },
+  {
+   "args": [
+    "١٠٧ش۹۵"
+   ]
+  },
+  {
+   "args": [
+    "1٦"
+   ]
+  },
+  {
+   "args": [
+    "9b٨۹X۹۶a٠۵b"
+   ]
+  },
+  {
+   "args": [
+    "2ca٩۳۰SAR۳SAR,"
+   ]
+  },
+  {
+   "args": [
+    "٨-٥۵٤ 8١٢Yشa24"
+   ]
+  },
+  {
+   "args": [
+    "٫۵٤٨\n١2 ٧44٧"
+   ]
+  },
+  {
+   "args": [
+    "٠۵a"
+   ]
+  },
+  {
+   "args": [
+    "٤"
+   ]
+  },
+  {
+   "args": [
+    "Y۰8ر"
+   ]
+  },
+  {
+   "args": [
+    "۹رش"
+   ]
+  },
+  {
+   "args": [
+    "٫9٩۱۱a٢۵۹Yشش"
+   ]
+  },
+  {
+   "args": [
+    "2\n3"
+   ]
+  },
+  {
+   "args": [
+    "\n6۹۳۷SAR ٤cش"
+   ]
+  },
+  {
+   "args": [
+    "8٩8"
+   ]
+  },
+  {
+   "args": [
+    "٦۹ ٤7٫X٥Y٥"
+   ]
+  },
+  {
+   "args": [
+    "١ش٣٩\n8"
+   ]
+  },
+  {
+   "args": [
+    "2Y2۷"
+   ]
+  },
+  {
+   "args": [
+    "١ش ٠"
+   ]
+  },
+  {
+   "args": [
+    "3٥٠"
+   ]
+  },
+  {
+   "args": [
+    "٬١٢٩٬95٬۸٩٬٣۸"
+   ]
+  },
+  {
+   "args": [
+    "X٦"
+   ]
+  },
+  {
+   "args": [
+    "٧"
+   ]
+  },
+  {
+   "args": [
+    "6۶b"
+   ]
+  },
+  {
+   "args": [
+    "٬۹ش ۴"
+   ]
+  },
+  {
+   "args": [
+    ".ba ۲١٢9.۲۶٬SAR"
+   ]
+  },
+  {
+   "args": [
+    "20٠"
+   ]
+  },
+  {
+   "args": [
+    "۰٫"
+   ]
+  },
+  {
+   "args": [
+    "6٧٩۲۰۶624٬٠۳b۷"
+   ]
+  },
+  {
+   "args": [
+    "ش.٢۹-۳٩٠۳٢۱ "
+   ]
+  },
+  {
+   "args": [
+    "۵٣۵6٢٥۳۸۱١b,"
+   ]
+  },
+  {
+   "args": [
+    "٥ش"
+   ]
+  },
+  {
+   "args": [
+    "۳4٠١"
+   ]
+  },
+  {
+   "args": [
+    "ر8۴١٬۲٤17Y"
+   ]
+  },
+  {
+   "args": [
+    "ر٤4۸٦8a١٨c 04"
+   ]
+  },
+  {
+   "args": [
+    "٨٤"
+   ]
+  },
+  {
+   "args": [
+    "٢567X"
+   ]
+  },
+  {
+   "args": [
+    "۷Y۳Z٣٫ر3۶٥b"
+   ]
+  },
+  {
+   "args": [
+    "۳٢3۹9٫۴Y5ش٥-"
+   ]
+  },
+  {
+   "args": [
+    "۲..X"
+   ]
+  },
+  {
+   "args": [
+    "٦Y۲cر"
+   ]
+  },
+  {
+   "args": [
+    "۳"
+   ]
+  },
+  {
+   "args": [
+    "0۱5.Zر,"
+   ]
+  },
+  {
+   "args": [
+    "ش۲,١٢.3٠Y"
+   ]
+  },
+  {
+   "args": [
+    "۶۲٠5X ۷۲5۹٦6۰"
+   ]
+  }
+ ]
+}

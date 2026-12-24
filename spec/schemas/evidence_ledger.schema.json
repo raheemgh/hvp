@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence_ledger.schema.json",
+  "title": "EvidenceLedger",
+  "description": "Phase 2/3 record per run. Append-only in storage; this is the compacted summary used by the release gate and calibration.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "contract_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "config_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unit_id": {
+            "$ref": "common.schema.json#/$defs/unit_id"
+          },
+          "contract_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "final_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "$ref": "common.schema.json#/$defs/model_ref"
+                },
+                "strategy": {
+                  "enum": [
+                    "from_spec",
+                    "tests_first",
+                    "template_adapt"
+                  ]
+                },
+                "gates": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "common.schema.json#/$defs/gate_name"
+                  },
+                  "additionalProperties": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "skipped"
+                    ]
+                  }
+                },
+                "defects_caught": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "syntax",
+                      "api",
+                      "signature",
+                      "secret",
+                      "logic",
+                      "subtle",
+                      "injected"
+                    ]
+                  }
+                },
+                "output_sha256": {
+                  "$ref": "common.schema.json#/$defs/sha256"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "model",
+                "strategy",
+                "gates",
+                "output_sha256"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "chosen": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tests": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "trusted",
+                  "single",
+                  "dual_agreed",
+                  "disputed",
+                  "oracle_suspect"
+                ]
+              },
+              "stub_check_passed": {
+                "type": "boolean"
+              },
+              "strength": {
+                "type": "object",
+                "properties": {
+                  "line_cov": {
+                    "$ref": "common.schema.json#/$defs/score01"
+                  },
+                  "branch_cov": {
+                    "$ref": "common.schema.json#/$defs/score01"
+                  },
+                  "mutation_score": {
+                    "$ref": "common.schema.json#/$defs/score01"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "stub_check_passed"
+            ]
+          },
+          "differential": {
+            "type": "object",
+            "properties": {
+              "n_pass": {
+                "$ref": "common.schema.json#/$defs/count"
+              },
+              "groups": {
+                "$ref": "common.schema.json#/$defs/count"
+              },
+              "agreed": {
+                "type": "boolean"
+              },
+              "inputs_tested": {
+                "$ref": "common.schema.json#/$defs/count"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "n_pass",
+              "groups",
+              "agreed"
+            ]
+          },
+          "repairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rung": {
+                  "enum": [
+                    "alt_free",
+                    "strong_free",
+                    "paid_cheap",
+                    "paid_mid",
+                    "claude"
+                  ]
+                },
+                "model": {
+                  "$ref": "common.schema.json#/$defs/model_ref"
+                },
+                "outcome": {
+                  "enum": [
+                    "fixed",
+                    "not_fixed",
+                    "oracle_conflict",
+                    "call_failed"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rung",
+                "outcome"
+              ]
+            }
+          },
+          "difficulty": {
+            "$ref": "common.schema.json#/$defs/score01"
+          },
+          "risk": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "number"
+              },
+              "components": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "flag_reason": {
+                "enum": [
+                  "none",
+                  "threshold",
+                  "top_k",
+                  "review",
+                  "escalated"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "score",
+              "flagged"
+            ]
+          },
+          "phase3": {
+            "type": "object",
+            "properties": {
+              "conformance": {
+                "enum": [
+                  "pass",
+                  "fail_fixed",
+                  "fail_unresolved",
+                  "unverifiable"
+                ]
+              },
+              "e2e": {
+                "enum": [
+                  "pass",
+                  "fail_fixed",
+                  "fail_unresolved",
+                  "not_run"
+                ]
+              },
+              "fresh_eyes": {
+                "enum": [
+                  "not_run",
+                  "clean",
+                  "issue_fixed",
+                  "unresolved"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "contract_sha256",
+          "candidates",
+          "chosen",
+          "tests",
+          "differential",
+          "repairs",
+          "difficulty",
+          "risk"
+        ]
+      },
+      "minItems": 1
+    },
+    "run_checks": {
+      "type": "object",
+      "properties": {
+        "clean_room": {
+          "enum": [
+            "pass",
+            "fail_fixed",
+            "fail_unresolved"
+          ]
+        },
+        "cross_unit_consistency": {
+          "enum": [
+            "pass",
+            "fail_fixed",
+            "fail_unresolved"
+          ]
+        },
+        "security_scan": {
+          "enum": [
+            "pass",
+            "fail_fixed",
+            "fail_unresolved"
+          ]
+        },
+        "package_integrity": {
+          "enum": [
+            "pass",
+            "fail_fixed",
+            "fail_unresolved",
+            "not_applicable"
+          ]
+        },
+        "smoke_run": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "clean_room",
+        "cross_unit_consistency",
+        "security_scan",
+        "package_integrity"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "llm_calls": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "claude_calls": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "tokens_in": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "tokens_out": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "sandbox_cpu_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wall_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "calls_by_model": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/count"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "llm_calls",
+        "claude_calls",
+        "wall_s"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "pipeline_version": {
+          "type": "string"
+        },
+        "prompt_set_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pipeline_version"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "contract_sha256",
+    "units",
+    "run_checks",
+    "usage",
+    "provenance"
+  ]
+}

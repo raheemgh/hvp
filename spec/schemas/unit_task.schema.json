@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "unit_task",
+  "description": "v1.2 lite input for `hvp solve`: ONE pure function with authoritative examples. (The full task_contract is produced by Phase 1, which is not built yet.)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "lang", "function", "params", "spec", "golden"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+    "lang": {"enum": ["python", "javascript"]},
+    "function": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,59}$"},
+    "params": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"}, "maxItems": 12},
+    "spec": {"type": "string", "minLength": 20, "maxLength": 20000},
+    "difficulty": {"type": "number", "minimum": 0, "maximum": 1},
+    "allowed_imports": {"type": "array", "items": {"type": "string"}},
+    "allowed_exceptions": {"type": "array", "items": {"type": "string"}},
+    "golden": {
+      "type": "array", "minItems": 3, "maxItems": 40,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "args", "expected"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,40}$"},
+          "args": {"type": "array"},
+          "expected": {"type": "object", "minProperties": 1, "maxProperties": 1,
+                       "properties": {"ok": {}, "exc": {"type": "string"}}, "additionalProperties": false}
+        }
+      }
+    },
+    "extra_inputs": {"type": "array", "maxItems": 200, "items": {"type": "object", "required": ["args"], "properties": {"args": {"type": "array"}}}}
+  }
+}

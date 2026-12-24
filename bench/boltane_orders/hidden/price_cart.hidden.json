@@ -1,0 +1,2329 @@
+{
+ "id": "price_cart",
+ "function": "price_cart",
+ "lang": "python",
+ "inputs": [
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:burger",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:burger",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:Burger",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "bogo:burger",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:cola",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:salad",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:pizza",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT100",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT101",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT0",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    " pct10 ",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT33",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF9999",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF0",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT1000",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "FREE",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "salad": 1
+    },
+    null,
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "salad": 1
+    },
+    null,
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "salad": 4
+    },
+    null,
+    60
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "salad": 23
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "pizza",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      0
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      -1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    -1
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      true
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    15.5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      2
+     ],
+     [
+      "fries",
+      1
+     ]
+    ],
+    {
+     "cola": 0,
+     "fries": 0
+    },
+    "PCT10",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      7
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT15",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      7
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF1799",
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT100",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      2
+     ],
+     [
+      "cola",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF0",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      5
+     ],
+     [
+      "cola",
+      2
+     ],
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT101",
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ],
+     [
+      "fries",
+      4
+     ],
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF0",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      2
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "salad",
+      1
+     ],
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF500",
+    60
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      3
+     ],
+     [
+      "fries",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF500",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      5
+     ],
+     [
+      "fries",
+      2
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT101",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:Burger",
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:cola",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      9
+     ],
+     [
+      "fries",
+      3
+     ],
+     [
+      "wrap",
+      1
+     ],
+     [
+      "wrap",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      4
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "cola",
+      4
+     ],
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:cola",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:fries",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      9
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      9
+     ],
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      3
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "salad",
+      1
+     ],
+     [
+      "salad",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF0",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      5
+     ],
+     [
+      "wrap",
+      9
+     ],
+     [
+      "burger",
+      4
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    60
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT5",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ],
+     [
+      "salad",
+      9
+     ],
+     [
+      "fries",
+      4
+     ],
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      4
+     ],
+     [
+      "cola",
+      4
+     ],
+     [
+      "fries",
+      4
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      9
+     ],
+     [
+      "salad",
+      5
+     ],
+     [
+      "fries",
+      4
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "FREE",
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      1
+     ],
+     [
+      "fries",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "off99999",
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "burger",
+      9
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:burger",
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "salad",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:salad",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "wrap",
+      5
+     ],
+     [
+      "fries",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "off99999",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      9
+     ],
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "off99999",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "fries",
+      1
+     ],
+     [
+      "cola",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "bogo:cola",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    60
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "burger",
+      3
+     ],
+     [
+      "burger",
+      3
+     ],
+     [
+      "fries",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT5",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      1
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "off99999",
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      9
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      3
+     ],
+     [
+      "salad",
+      1
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:salad",
+    15
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "burger",
+      9
+     ],
+     [
+      "burger",
+      4
+     ],
+     [
+      "fries",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF500",
+    5
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      3
+     ],
+     [
+      "wrap",
+      4
+     ],
+     [
+      "salad",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF0",
+    60
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      1
+     ],
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF0",
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "off99999",
+    20
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      5
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "off99999",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      1
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "wrap",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT101",
+    0
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      5
+     ],
+     [
+      "cola",
+      4
+     ],
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT5",
+    100
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    5
+   ]
+  }
+ ],
+ "expected": [
+  {
+   "ok": {
+    "subtotal": 2500,
+    "discount": 0,
+    "total": 2500,
+    "vat": 326,
+    "net": 2174
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 10000,
+    "discount": 5000,
+    "total": 5000,
+    "vat": 652,
+    "net": 4348
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 2500,
+    "discount": 0,
+    "total": 2500,
+    "vat": 326,
+    "net": 2174
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 5000,
+    "discount": 2500,
+    "total": 2500,
+    "vat": 326,
+    "net": 2174
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 13000,
+    "discount": 0,
+    "total": 13000,
+    "vat": 1696,
+    "net": 11304
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 5000,
+    "discount": 0,
+    "total": 5000,
+    "vat": 652,
+    "net": 4348
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 500,
+    "discount": 500,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 500,
+    "discount": 50,
+    "total": 450,
+    "vat": 59,
+    "net": 391
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 1500,
+    "discount": 495,
+    "total": 1005,
+    "vat": 131,
+    "net": 874
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 500,
+    "discount": 500,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 500,
+    "discount": 0,
+    "total": 500,
+    "vat": 0,
+    "net": 500
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 1,
+    "discount": 0,
+    "total": 1,
+    "vat": 1,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 3,
+    "discount": 0,
+    "total": 3,
+    "vat": 2,
+    "net": 1
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 4,
+    "discount": 0,
+    "total": 4,
+    "vat": 2,
+    "net": 2
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 23,
+    "discount": 0,
+    "total": 23,
+    "vat": 3,
+    "net": 20
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 0,
+    "discount": 0,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 12600,
+    "discount": 1890,
+    "total": 10710,
+    "vat": 510,
+    "net": 10200
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 12600,
+    "discount": 1799,
+    "total": 10801,
+    "vat": 1800,
+    "net": 9001
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 11250,
+    "discount": 11250,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 6100,
+    "discount": 0,
+    "total": 6100,
+    "vat": 796,
+    "net": 5304
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 17500,
+    "discount": 4375,
+    "total": 13125,
+    "vat": 625,
+    "net": 12500
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 6950,
+    "discount": 0,
+    "total": 6950,
+    "vat": 331,
+    "net": 6619
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 5600,
+    "discount": 500,
+    "total": 5100,
+    "vat": 1913,
+    "net": 3187
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 5600,
+    "discount": 500,
+    "total": 5100,
+    "vat": 243,
+    "net": 4857
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 4000,
+    "discount": 0,
+    "total": 4000,
+    "vat": 522,
+    "net": 3478
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 15900,
+    "discount": 0,
+    "total": 15900,
+    "vat": 2650,
+    "net": 13250
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 7500,
+    "discount": 0,
+    "total": 7500,
+    "vat": 0,
+    "net": 7500
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 7550,
+    "discount": 1000,
+    "total": 6550,
+    "vat": 854,
+    "net": 5696
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 1800,
+    "discount": 0,
+    "total": 1800,
+    "vat": 0,
+    "net": 1800
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 1800,
+    "discount": 180,
+    "total": 1620,
+    "vat": 77,
+    "net": 1543
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 13750,
+    "discount": 3437,
+    "total": 10313,
+    "vat": 1345,
+    "net": 8968
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 10950,
+    "discount": 2737,
+    "total": 8213,
+    "vat": 1369,
+    "net": 6844
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 17900,
+    "discount": 0,
+    "total": 17900,
+    "vat": 852,
+    "net": 17048
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 31200,
+    "discount": 0,
+    "total": 31200,
+    "vat": 11700,
+    "net": 19500
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 3750,
+    "discount": 187,
+    "total": 3563,
+    "vat": 0,
+    "net": 3563
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 20700,
+    "discount": 5175,
+    "total": 15525,
+    "vat": 2025,
+    "net": 13500
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 15600,
+    "discount": 0,
+    "total": 15600,
+    "vat": 743,
+    "net": 14857
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 2850,
+    "discount": 2850,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 27300,
+    "discount": 12500,
+    "total": 14800,
+    "vat": 2467,
+    "net": 12333
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 17500,
+    "discount": 2500,
+    "total": 15000,
+    "vat": 0,
+    "net": 15000
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 13200,
+    "discount": 13200,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 19950,
+    "discount": 19950,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 3800,
+    "discount": 1500,
+    "total": 2300,
+    "vat": 300,
+    "net": 2000
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 7850,
+    "discount": 0,
+    "total": 7850,
+    "vat": 2944,
+    "net": 4906
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 17600,
+    "discount": 880,
+    "total": 16720,
+    "vat": 796,
+    "net": 15924
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 10800,
+    "discount": 10800,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 25200,
+    "discount": 0,
+    "total": 25200,
+    "vat": 1200,
+    "net": 24000
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 11750,
+    "discount": 0,
+    "total": 11750,
+    "vat": 1533,
+    "net": 10217
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 37500,
+    "discount": 500,
+    "total": 37000,
+    "vat": 1762,
+    "net": 35238
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 9950,
+    "discount": 0,
+    "total": 9950,
+    "vat": 3731,
+    "net": 6219
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 1000,
+    "discount": 250,
+    "total": 750,
+    "vat": 0,
+    "net": 750
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 5800,
+    "discount": 0,
+    "total": 5800,
+    "vat": 2900,
+    "net": 2900
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 500,
+    "discount": 500,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 11500,
+    "discount": 11500,
+    "total": 0,
+    "vat": 0,
+    "net": 0
+   }
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": {
+    "subtotal": 13250,
+    "discount": 662,
+    "total": 12588,
+    "vat": 6294,
+    "net": 6294
+   }
+  },
+  {
+   "ok": {
+    "subtotal": 10500,
+    "discount": 0,
+    "total": 10500,
+    "vat": 500,
+    "net": 10000
+   }
+  }
+ ]
+}

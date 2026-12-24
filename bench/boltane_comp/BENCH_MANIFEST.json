@@ -1,0 +1,42 @@
+{
+ "pack": "boltane_comp",
+ "units": [
+  "quote_v3",
+  "intake_batch",
+  "accept_order",
+  "slot_plan",
+  "refund_quote",
+  "hours_report"
+ ],
+ "files": {
+  "PROMPT_EXTERNAL.md": "6210067fb22f6b571fba6dd6fc34a00a1fc9765154a5053ace3c891882b45df6",
+  "decomp/accept_order.glue.task.json": "ee5c084c909e8b01281ba369cb326a5b80c09271d4675b727c5f7a31924c2fd3",
+  "decomp/accept_order.json": "105fb88dda3621cb42f33abce308dac0fa21817d1e583bfb92e07d6604effac4",
+  "decomp/hours_report.glue.task.json": "bfc989a492990903582f051e33dd52c46b661535582c062c3e11f48eae7563ec",
+  "decomp/hours_report.json": "76f755b75e202a29212c8885aa2bc5b0410c6162b95dde416ca982e274f760f4",
+  "decomp/intake_batch.glue.task.json": "8c67a15247e35e598dbedf5ea5836eaf5310e2769fa5ac5f5fd8ad9f9a289365",
+  "decomp/intake_batch.json": "d992d60d8cf3aac71dedca30eff8e4faa5c436e9b38115bcc784b88cc17dd151",
+  "decomp/quote_v3.glue.task.json": "63bc83afb018022606b621936a31bb77c3b622172497df82f59ef6e0ec6f92f9",
+  "decomp/quote_v3.json": "d6129346e9f26e1e1996f2d01957f15fa6d231e4813fc0d07ca542d03f88c7b6",
+  "decomp/refund_quote.glue.task.json": "e6dc5c6892123ab7e1041b9610bcf2c7cc76c2706c3d2de9d87b087e6998874d",
+  "decomp/refund_quote.json": "6f6f46a0b046bf49177b1ba8c08c0d5f6d2e46b214b778c6766f8483cad07e07",
+  "decomp/slot_plan.glue.task.json": "226f03f70a3be17382747479a7a567df7e67a9e79114ae32062758e105af986f",
+  "decomp/slot_plan.json": "00c73596f2194d4c84acb516693cfa05d029da62654215ea279d287e9593218d",
+  "decomp/subs/delivery_fee_m.hidden.json": "1a1d5f05da88ae850e5625d8def095cc01fe64b471ae28cf04f3e3351a6cbbb0",
+  "decomp/subs/delivery_fee_m.task.json": "09ab5ead5229dfc1ebf6ad7a8ee73b25177c2003946f466f313b43c6c7909254",
+  "hidden/accept_order.hidden.json": "01cbcd544adedceb46d6873c0445c70aa4a73539fe5fd1fffc417a29bb6be22a",
+  "hidden/hours_report.hidden.json": "b5ec4ab5d685726302622abe5c4ba36a11b7f8c2c7b597645e913f27e4712de9",
+  "hidden/intake_batch.hidden.json": "5bfbace544b427dc1b32a110ba3c35ce34b3e6e4d0c7300d6efbab4d407ca400",
+  "hidden/quote_v3.hidden.json": "bc6f3e76584cf20a384c67f3d2fd05f29695ef4e943d3c3ecdaadb1bad0a9407",
+  "hidden/refund_quote.hidden.json": "4e3332776dd3376b7828914f6cb0ee21c4997434a05e11735c36e680cb144366",
+  "hidden/slot_plan.hidden.json": "25d20a3a37600268e03a2a4c1110bee83c577ee6f50a4b6ba12c327007a65be5",
+  "tasks/accept_order.task.json": "49e9e8aaf93031addda618a6156b99c5838cfd93451835d7557a322c1a49f075",
+  "tasks/hours_report.task.json": "f41be7248f070a85428e6729af05f4e26456903ff765d0632cc963439c3ad75b",
+  "tasks/intake_batch.task.json": "46885f9dded42525ce843ff475fcbb68ad491aa1c08b91f8ebb4792b30bc071b",
+  "tasks/quote_v3.task.json": "dd3a00ec7da1cb1ef7ef6cd3115f2d4d3d2e8201335802dfbff536596e8d7454",
+  "tasks/refund_quote.task.json": "c7812535c513a4badd3801a57eeb27ffa0e66fc052dcf2dcc124988a2462f1d4",
+  "tasks/slot_plan.task.json": "81f9d9b2ddd98bbaa94035eeb5377bc5f5fccf52763abbffdd5dc4abb1649f6a",
+  "comp_reference.py": "6cec7c6425983bb0a8a1bd710c4907f2f0fbe12b214a2a41843b8816b6ed50f1"
+ },
+ "note": "reference.py is comp_reference.py; hidden suites include the directed-search inputs (seed 20261204, 3 per mutant)"
+}

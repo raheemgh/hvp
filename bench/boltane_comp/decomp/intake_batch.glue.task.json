@@ -1,0 +1,1652 @@
+{
+ "schema_version": "1.0",
+ "id": "intake_batch__glue",
+ "lang": "python",
+ "function": "intake_batch",
+ "params": [
+  "events",
+  "window",
+  "menu"
+ ],
+ "spec": "You are writing the GLUE of a composite: `intake_batch` below, in terms of helper functions that already exist, are verified, and are GIVEN to you as code. Your file must contain the given block EXACTLY as it is, between its two marker lines, followed by your `intake_batch` (and any private helper of your own) which calls the helpers by name. Do not rewrite the helpers and do not rename them.\n\nInterfaces of the given helpers (their code is at the end):\n- dedupe_events(events, window): dedupe_events(events, window) removes duplicate webhook deliveries.\n- normalize_digits(text): normalize_digits(text) returns text with Arabic digits converted to ASCII.\n- parse_item_line(line): parse_item_line(line) reads ONE line of a customer's WhatsApp order and returns [quantity, item_name] (a list with an int and a str).\n- price_cart(lines, prices, coupon, vat_percent): price_cart(lines, prices, coupon, vat_percent) prices a customer's cart.\n\nintake_batch(events, window, menu) prices a batch of incoming WhatsApp messages. events is a list of [id, t, text] (id a str, t an int, text a str); window is an int >= 0; menu is a dict.\nAll money values are ints in minor units. Everywhere an int is expected a bool is NOT accepted. Argument errors raise ValueError (never another exception type); business problems are returned as described below. The helper functions listed below are GIVEN as code (a block you must keep unchanged); they are correct and their own rules are not repeated here. The NEW RULES below are in addition to what the helpers do and win wherever they overlap.\n\nArgument errors (ValueError), checked before anything else: events is not a list, window is not an int >= 0, menu is not a dict, or an event is not a list of exactly 3 items [str, int, str].\n\nSteps, in this exact order:\n1. NEW RULE A (ids): the key of an event is its id with Arabic-Indic digits replaced by ASCII digits (the digit rules of normalize_digits), then stripped of surrounding whitespace, then lower-cased. Duplicates are detected on the KEY: apply the rules of dedupe_events to the list of [key, t] of all events with the same window. \"kept\" is the list of indexes it keeps (ascending); every other index is \"dropped\" (ascending).\n2. Each kept event is read, in kept order. Its text: remove every \"\\r\", split on \"\\n\", number the lines from 1; blank lines are skipped (they keep their number). For every other line: (a) NEW RULE B (coupon line): after replacing Arabic-Indic digits by ASCII digits and stripping, a line whose first 7 characters equal \"coupon:\" ignoring case is a coupon line; the rest of the line, stripped, is the coupon of the event (it may be empty); it is not an item. A second coupon line in the same event is a problem: status bad_line with that line number. (b) Otherwise the line is parsed by the order-line rules: a line that does not parse is a problem (bad_line, its line number); a parsed name that is not a key of menu is a problem (unknown_item, that item). The first problem found reading from the top ends the reading of this event (later lines are not looked at).\n3. With no problem and no item line the status is empty. With no problem and items, the items are priced by the cart rules with vat_percent 15 and the coupon found (None when there is no coupon line): a cart error gives the status bad_coupon (an empty coupon text is a bad coupon); otherwise the status is ok.\n4. The result of an event is {\"index\": i, \"id\": <the id exactly as received>, \"status\": ...} plus \"line\" (bad_line), \"item\" (unknown_item) or, for ok, \"total\" and \"vat\" of the cart. results lists the kept events in kept order; grand_total is the sum of \"total\" over the events with status ok and ok_count their number.\nReturn {\"results\": ..., \"dropped\": ..., \"grand_total\": ..., \"ok_count\": ...}.\n\nGiven helpers (keep exactly):\n# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---\nimport re\n\n\n_DIGITS = {c: str(i) for i, c in enumerate(\"٠١٢٣٤٥٦٧٨٩\")}\n\n\nMARK = (\"x\", \"X\", \"×\")\n\n\ndef _is_int(v):\n    return isinstance(v, int) and not isinstance(v, bool)\n\n\ndef _ascii_digits(s):\n    return \"\".join(_DIGITS.get(ch, ch) for ch in s)\n\n\ndef normalize_digits(text):\n    if not isinstance(text, str):\n        raise ValueError(\"text must be a string\")\n    out = []\n    for ch in text:\n        if ch in _DIGITS:\n            out.append(_DIGITS[ch])\n        elif ch == \"٫\":\n            out.append(\".\")\n        elif ch == \"٬\":\n            continue\n        else:\n            out.append(ch)\n    return \"\".join(out)\n\n\ndef _qty_token(tok):\n    if re.fullmatch(r\"[0-9]+\", tok):\n        return int(tok), True\n    m = re.fullmatch(r\"([0-9]+)[xX×]\", tok) or re.fullmatch(r\"[xX×]([0-9]+)\", tok)\n    if m:\n        return int(m.group(1)), False\n    return None\n\n\ndef parse_item_line(line):\n    if not isinstance(line, str):\n        raise ValueError(\"line must be a string\")\n    toks = _ascii_digits(line).split()\n    if not toks:\n        raise ValueError(\"empty line\")\n    q = _qty_token(toks[0])\n    if q is not None:\n        n, plain = q\n        rest = toks[1:]\n        if plain and rest and rest[0] in MARK:\n            rest = rest[1:]\n    else:\n        q = _qty_token(toks[-1])\n        if q is not None:\n            n, plain = q\n            rest = toks[:-1]\n            if plain and rest and rest[-1] in MARK:\n                rest = rest[:-1]\n        else:\n            n, rest = 1, toks\n    if not rest:\n        raise ValueError(\"no item name\")\n    if not 1 <= n <= 99:\n        raise ValueError(\"quantity out of range\")\n    return [n, \" \".join(rest).lower()]\n\n\ndef price_cart(lines, prices, coupon, vat_percent):\n    if not _is_int(vat_percent) or vat_percent < 0:\n        raise ValueError(\"bad vat_percent\")\n    qty = {}\n    for name, q in lines:\n        if not _is_int(q) or q < 1:\n            raise ValueError(\"bad quantity\")\n        if name not in prices:\n            raise ValueError(\"unknown item\")\n        qty[name] = qty.get(name, 0) + q\n    if not qty:\n        raise ValueError(\"empty cart\")\n    subtotal = sum(prices[n] * q for n, q in qty.items())\n    discount = 0\n    if coupon is not None:\n        if not isinstance(coupon, str):\n            raise ValueError(\"coupon must be a string or None\")\n        c = coupon.strip()\n        up = c.upper()\n        m = re.fullmatch(r\"PCT([0-9]{1,3})\", up)\n        if m:\n            n = int(m.group(1))\n            if not 1 <= n <= 100:\n                raise ValueError(\"bad percent\")\n            discount = subtotal * n // 100\n        elif re.fullmatch(r\"OFF([0-9]+)\", up):\n            discount = min(int(up[3:]), subtotal)\n        elif up.startswith(\"BOGO:\"):\n            item = c[5:]\n            if item not in prices:\n                raise ValueError(\"unknown bogo item\")\n            discount = (qty.get(item, 0) // 2) * prices[item]\n        else:\n            raise ValueError(\"bad coupon\")\n    total = subtotal - discount\n    vat = (2 * total * vat_percent + (100 + vat_percent)) // (2 * (100 + vat_percent))\n    return {\"subtotal\": subtotal, \"discount\": discount, \"total\": total, \"vat\": vat, \"net\": total - vat}\n\n\ndef dedupe_events(events, window):\n    if not _is_int(window) or window < 0 or not isinstance(events, list):\n        raise ValueError(\"bad argument\")\n    for ev in events:\n        if not isinstance(ev, list) or len(ev) != 2 or not isinstance(ev[0], str) or not _is_int(ev[1]):\n            raise ValueError(\"bad event\")\n    last, kept = {}, []\n    for i, (eid, t) in enumerate(events):\n        if eid in last and abs(t - last[eid]) <= window:\n            continue\n        last[eid] = t\n        kept.append(i)\n    return kept\n\n# --- END GIVEN HELPERS ---",
+ "difficulty": 0.9,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    [
+     [
+      "ORD-1",
+      10,
+      "2 burger"
+     ],
+     [
+      "ord-1 ",
+      12,
+      "2 burger"
+     ],
+     [
+      "ORD-2",
+      14,
+      "cola"
+     ]
+    ],
+    5,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "ORD-1",
+       "status": "ok",
+       "total": 5000,
+       "vat": 652
+      },
+      {
+       "index": 2,
+       "id": "ORD-2",
+       "status": "ok",
+       "total": 500,
+       "vat": 65
+      }
+     ],
+     "dropped": [
+      1
+     ],
+     "grand_total": 5500,
+     "ok_count": 2
+    }
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    [
+     [
+      "ORD-١",
+      10,
+      "2 burger"
+     ],
+     [
+      "ord-1",
+      11,
+      "cola"
+     ]
+    ],
+    5,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "ORD-١",
+       "status": "ok",
+       "total": 5000,
+       "vat": 652
+      }
+     ],
+     "dropped": [
+      1
+     ],
+     "grand_total": 5000,
+     "ok_count": 1
+    }
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    [
+     [
+      "a",
+      0,
+      "2 burger\ncoupon: pct10"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "a",
+       "status": "ok",
+       "total": 4500,
+       "vat": 587
+      }
+     ],
+     "dropped": [],
+     "grand_total": 4500,
+     "ok_count": 1
+    }
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    [
+     [
+      "a",
+      0,
+      "2 burger\nCoupon:PCT10\ncoupon: OFF100"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "a",
+       "status": "bad_line",
+       "line": 3
+      }
+     ],
+     "dropped": [],
+     "grand_total": 0,
+     "ok_count": 0
+    }
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    [
+     [
+      "a",
+      0,
+      "coupon: ٠٠"
+     ],
+     [
+      "b",
+      1,
+      "cola\ncoupon:"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "a",
+       "status": "empty"
+      },
+      {
+       "index": 1,
+       "id": "b",
+       "status": "bad_coupon"
+      }
+     ],
+     "dropped": [],
+     "grand_total": 0,
+     "ok_count": 0
+    }
+   }
+  },
+  {
+   "id": "g6",
+   "args": [
+    [
+     [
+      "a",
+      0,
+      "2 burger\n  \nzzz\nfries"
+     ],
+     [
+      "b",
+      1,
+      "burger x\n3 falafel"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "a",
+       "status": "unknown_item",
+       "item": "zzz"
+      },
+      {
+       "index": 1,
+       "id": "b",
+       "status": "unknown_item",
+       "item": "burger x"
+      }
+     ],
+     "dropped": [],
+     "grand_total": 0,
+     "ok_count": 0
+    }
+   }
+  },
+  {
+   "id": "g7",
+   "args": [
+    [
+     [
+      "a",
+      0,
+      "cola"
+     ],
+     [
+      "a",
+      9,
+      "cola"
+     ],
+     [
+      "a",
+      18,
+      "cola"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ],
+   "expected": {
+    "ok": {
+     "results": [
+      {
+       "index": 0,
+       "id": "a",
+       "status": "ok",
+       "total": 500,
+       "vat": 65
+      },
+      {
+       "index": 2,
+       "id": "a",
+       "status": "ok",
+       "total": 500,
+       "vat": 65
+      }
+     ],
+     "dropped": [
+      1
+     ],
+     "grand_total": 1000,
+     "ok_count": 2
+    }
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    [
+     [
+      "X",
+      20,
+      "falafel\n"
+     ],
+     [
+      "X",
+      8,
+      "2× 7up"
+     ],
+     [
+      " ord-1",
+      12,
+      "2 cola\n\n10 x burger\n\n"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-١",
+      13,
+      "burger 2\n\ncola x3\n\n"
+     ],
+     [
+      "x",
+      15,
+      "\n٤ falafel"
+     ],
+     [
+      "ord-1",
+      8,
+      "\r\ncoupon: BOGO:burger\r\n  \r\n10x shawarma wrap\r\ncoupon: FREE\r\n1x cola\r\n3x falafel"
+     ],
+     [
+      "X",
+      26,
+      "fries x3\n1x cola\n"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "x",
+      28,
+      "\r\n2× 7up\r\n  \r\nx\r\nfalafel"
+     ],
+     [
+      "ord-1",
+      20,
+      "شاورما دجاج\r\n2 cola\r\n"
+     ],
+     [
+      "ORD-1",
+      1,
+      "cola 2"
+     ],
+     [
+      "Ord-٢ ",
+      16,
+      "falafel x3\nشاورما دجاج\nshawarma wrap 2\n2× burger\nCoupon:pct٢٥"
+     ],
+     [
+      "ord-1",
+      3,
+      "\n\nشاورما دجاج\n\n7up x3\n\n2 cola"
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ord-1",
+      28,
+      "cola x3\r\n  \r\n\r\n2 cola\r\ncoupon: FREE"
+     ]
+    ],
+    5,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      " ord-1",
+      21,
+      "burger 2\r\ncoupon:\r\n\r\n2x zzz\r\n2× burger"
+     ],
+     [
+      "ORD-١",
+      24,
+      "  \ncoupon: FREE\n  \ncoupon: OFF25\n"
+     ],
+     [
+      "ORD-1",
+      16,
+      "2 cola\ncoupon:\n  \n10× cola\ncoupon: BOGO:burger\n2 cola\n\ncoupon: PCT10"
+     ],
+     [
+      "ORD-1",
+      16,
+      "\n2 cola"
+     ],
+     [
+      "X",
+      22,
+      "shawarma wrap x3\r\n2 x fries\r\n5 shawarma wrap\r\n2 cola\r\ncoupon: PCT10"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-١",
+      30,
+      "  \r\ncola 2"
+     ],
+     [
+      "ORD-١",
+      8,
+      "\n\ncoupon: FREE\n\n  \n\n0 burger\n\n\n\n5x 7up"
+     ],
+     [
+      "ord-1",
+      5,
+      "2× 7up\n2 cola\n7up x3"
+     ],
+     [
+      "ORD-2",
+      7,
+      "\n  \nshawarma wrap\ncola x3\ncola x3"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      " ord-1",
+      18,
+      "  \n\n\n\n\n\n"
+     ],
+     [
+      "Ord-٢ ",
+      14,
+      "  \n\nCOUPON: OFF500\n\n2× cola\n\nfries\n\n"
+     ],
+     [
+      "ORD-1",
+      3,
+      "2 cola"
+     ],
+     [
+      " ord-1",
+      21,
+      "2 cola\n\ncola 2\ncoupon: PCT10"
+     ],
+     [
+      "ord-1",
+      10,
+      "shawarma wrap 2\nCOUPON: OFF500\n2 cola\nshawarma wrap 2\nCoupon:pct٢٥\nشاورما دجاج 2\ncoupon: FREE"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "x",
+      1,
+      "  \n  "
+     ],
+     [
+      "X",
+      20,
+      "cola x3\n0 burger\n2 cola\n2 cola\ncoupon: FREE"
+     ],
+     [
+      "Ord-٢ ",
+      15,
+      "  \r\ncoupon: OFF25"
+     ],
+     [
+      " ord-1",
+      21,
+      "  \n10 cola\n\ncoupon: PCT10\n"
+     ],
+     [
+      "ORD-1",
+      23,
+      "2 cola\nx\ncoupon: PCT10\nfalafel 2"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      17,
+      "1× burger\r\nfries 2\r\n  \r\ncoupon: OFF25\r\n7up x3\r\n5 x fries\r\nCoupon:pct٢٥"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      24,
+      "شاورما دجاج 2\nfalafel 2\nfries 2\ncoupon: PCT10\nfries x3\n1 falafel"
+     ],
+     [
+      "ORD-١",
+      27,
+      "\n\n  \n\ncoupon:\n\n1 falafel\n\n10 burger"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ord-1",
+      23,
+      "2 cola\n\ncoupon: OFF25"
+     ],
+     [
+      " ord-1",
+      1,
+      "\r\ncoupon:\r\n2 cola\r\n2 cola\r\nCOUPON: OFF500"
+     ],
+     [
+      "Ord-٢ ",
+      29,
+      "\n\n  \n\n2 cola\n\ncoupon: PCT10"
+     ],
+     [
+      " ord-1",
+      10,
+      "شاورما دجاج\n\n3× cola\n\ncoupon: BOGO:burger"
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-2",
+      28,
+      "2 cola"
+     ],
+     [
+      "ORD-1",
+      1,
+      "  \n\n\n\n  "
+     ],
+     [
+      " ord-1",
+      12,
+      "5\n\n\n\ncoupon: PCT10\n\n2 x fries"
+     ],
+     [
+      "Ord-٢ ",
+      13,
+      "7up x3\n\ncoupon: BOGO:burger\n\n"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-١",
+      3,
+      "2 cola\nCOUPON: OFF500\nfalafel x3\n  \n"
+     ],
+     [
+      " ord-1",
+      5,
+      "  \r\n"
+     ],
+     [
+      "ORD-2",
+      29,
+      "\n\nCoupon:pct٢٥\n\n  \n\n\n\nfalafel x3"
+     ],
+     [
+      "ORD-1",
+      23,
+      "fries\n\ncoupon: FREE\n\n\n\n2 cola"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      1,
+      "2 cola"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-1",
+      30,
+      "\r\n7up 2\r\n2 cola\r\n  \r\n1 zzz"
+     ],
+     [
+      "Ord-٢ ",
+      9,
+      "2 cola\n2 cola"
+     ],
+     [
+      "x",
+      5,
+      "5x cola\n\nCoupon:pct٢٥\n\n  \n\n7up 2"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "Ord-٢ ",
+      16,
+      "\n\nCoupon:pct٢٥\n\n\n\ncoupon: OFF25\n\n1× شاورما دجاج\n\ncoupon:\n\n\n\ncoupon: PCT10\n\n"
+     ],
+     [
+      "ORD-2",
+      5,
+      "شاورما دجاج x3\n\nCoupon:pct٢٥\n\n  \n\ncoupon: FREE\n\nشاورما دجاج\n\n2 cola\n\n\n\ncoupon: OFF25"
+     ],
+     [
+      "x",
+      30,
+      "4× falafel\n\ncola x3\n\ncoupon: PCT10"
+     ],
+     [
+      "X",
+      19,
+      "2 x fries\r\nCoupon:pct٢٥\r\n"
+     ],
+     [
+      "ORD-1",
+      3,
+      "  \r\nCOUPON: OFF500\r\n1× fries\r\ncoupon: BOGO:burger\r\n  "
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ord-1",
+      24,
+      "7up x3\r\n  \r\n1 x burger\r\ncoupon: OFF25\r\n  \r\n7up"
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-2",
+      10,
+      "  \n5x 7up\ncoupon: FREE\n  \ncoupon:\n2 cola\nfries 2"
+     ],
+     [
+      "X",
+      16,
+      "\r\n0 burger\r\n2 cola\r\nfries x3"
+     ],
+     [
+      "x",
+      29,
+      "  "
+     ],
+     [
+      "X",
+      25,
+      "x\n\nfries x3\n\ncola x3\n\n٤ شاورما دجاج"
+     ],
+     [
+      " ord-1",
+      26,
+      "2 cola\n\ncoupon: PCT10"
+     ],
+     [
+      "ORD-2",
+      30,
+      "1× fries\n\n  "
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      " ord-1",
+      0,
+      "\r\n\r\n5 cola\r\n4x cola\r\n"
+     ],
+     [
+      "ORD-1",
+      3,
+      "شاورما دجاج 2\n\ncoupon:"
+     ],
+     [
+      "ORD-١",
+      3,
+      "2 cola\n  \n10 falafel"
+     ],
+     [
+      "ord-1",
+      17,
+      "2 cola\ncoupon: BOGO:burger\n2× 7up\n2 cola\n2 cola\ncoupon: OFF25\n"
+     ],
+     [
+      "ORD-2",
+      13,
+      "\r\n\r\n2 cola\r\ncoupon: PCT10\r\n  "
+     ],
+     [
+      " ord-1",
+      20,
+      "  \r\n\r\n1x shawarma wrap\r\nCoupon:pct٢٥"
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      " ord-1",
+      29,
+      "2 cola\n\ncoupon:\n\n  \n\nCOUPON: OFF500"
+     ],
+     [
+      " ord-1",
+      11,
+      "  \ncoupon:\n\ncoupon:\n\nCoupon:pct٢٥\nshawarma wrap 2\n"
+     ],
+     [
+      "Ord-٢ ",
+      6,
+      "7up x3\r\nCOUPON: OFF500\r\n4 shawarma wrap\r\n  \r\n  \r\n2 cola"
+     ],
+     [
+      "ORD-١",
+      19,
+      "\n3 شاورما دجاج\ncoupon: PCT10\n  \nشاورما دجاج\nCoupon:pct٢٥"
+     ],
+     [
+      "x",
+      0,
+      "\ncoupon: FREE\n\ncoupon: OFF25\ncola x3\n2 cola\n1 7up"
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      0,
+      "  \n\nCoupon:pct٢٥\n  \n\nfalafel 2"
+     ],
+     [
+      " ord-1",
+      25,
+      "shawarma wrap x3\r\ncoupon: FREE"
+     ],
+     [
+      "x",
+      2,
+      "5x 7up\n\ncola 2"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ord-1",
+      9,
+      "  \r\n2 x falafel\r\n\r\n"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ord-1",
+      18,
+      "\r\nCoupon:pct٢٥\r\n  \r\nfries"
+     ],
+     [
+      "ORD-١",
+      22,
+      "2 cola\n\nCoupon:pct٢٥\n\n  \n\ncoupon: BOGO:burger\n\n  "
+     ],
+     [
+      " ord-1",
+      28,
+      "شاورما دجاج"
+     ],
+     [
+      " ord-1",
+      17,
+      "2 cola\n3× fries"
+     ],
+     [
+      "Ord-٢ ",
+      6,
+      "falafel\r\nfalafel\r\n3 burger\r\nshawarma wrap\r\nCoupon:pct٢٥"
+     ],
+     [
+      "ORD-1",
+      3,
+      "2 cola"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-1",
+      14,
+      "\ncoupon:"
+     ],
+     [
+      "Ord-٢ ",
+      23,
+      "2 cola\n\ncoupon: OFF25\n\n2 cola\n\ncoupon: BOGO:burger\n\n5 x falafel\n\n2 cola\n\n\n\ncoupon: BOGO:burger"
+     ],
+     [
+      "ORD-1",
+      21,
+      "  \n2× شاورما دجاج"
+     ],
+     [
+      "Ord-٢ ",
+      30,
+      "\nCoupon:pct٢٥\n  \nCOUPON: OFF500\n1 x falafel\nfalafel x3\ncoupon: BOGO:burger"
+     ],
+     [
+      "ORD-2",
+      2,
+      "cola x3\r\ncoupon: FREE\r\n1 shawarma wrap\r\n5x burger\r\ncoupon:\r\n2x شاورما دجاج\r\n10× burger\r\nCOUPON: OFF500"
+     ]
+    ],
+    10,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      " ord-1",
+      12,
+      "  \r\n  "
+     ]
+    ],
+    0,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "x",
+      5,
+      "4x fries\n\n7up x3\n\n  "
+     ],
+     [
+      "X",
+      14,
+      "shawarma wrap 2\nshawarma wrap"
+     ],
+     [
+      " ord-1",
+      25,
+      "  \r\n\r\nCoupon:pct٢٥\r\n7up\r\n2 cola\r\ncoupon: BOGO:burger"
+     ]
+    ],
+    5,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      20,
+      "2 cola\nshawarma wrap 2\n  \ncoupon: OFF25\n\n"
+     ],
+     [
+      "ord-1",
+      26,
+      "\nshawarma wrap 2\ncoupon: OFF25\n  \n٤x cola"
+     ],
+     [
+      "ord-1",
+      1,
+      "شاورما دجاج 2\nCoupon:pct٢٥\nshawarma wrap x3\n٤× fries"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-2",
+      29,
+      "burger\n\n2 cola\n\n4× falafel\n\n٤× shawarma wrap\n\n3× 7up"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-١",
+      9,
+      "٤x شاورما دجاج\n\n2 cola\n\n2 cola"
+     ],
+     [
+      "x",
+      13,
+      "2 cola\r\n7up x3\r\nx\r\nCoupon:pct٢٥\r\n2× shawarma wrap\r\ncoupon: BOGO:burger\r\n"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      19,
+      "3× burger\n\n  \n\nCOUPON: OFF500\n\n  \n\ncoupon:\n\ncola 2"
+     ],
+     [
+      "ord-1",
+      24,
+      "\r\ncoupon: OFF25\r\n\r\n2 cola"
+     ],
+     [
+      "Ord-٢ ",
+      15,
+      "\r\ncoupon:\r\ncola\r\nCoupon:pct٢٥"
+     ],
+     [
+      " ord-1",
+      27,
+      "  "
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-1",
+      23,
+      "1 fries\n3 x burger\n5\nCoupon:pct٢٥"
+     ],
+     [
+      " ord-1",
+      25,
+      "شاورما دجاج 2\ncoupon:"
+     ],
+     [
+      "ord-1",
+      8,
+      "burger 2\n\nCoupon:pct٢٥\n\n2× burger"
+     ],
+     [
+      "X",
+      2,
+      "5× شاورما دجاج\r\nCoupon:pct٢٥\r\n\r\ncoupon: FREE\r\nfries 2\r\ncoupon: OFF25"
+     ],
+     [
+      "x",
+      5,
+      "2 cola\n\n4 x fries\n\ncoupon:\n\n  "
+     ],
+     [
+      " ord-1",
+      3,
+      "  "
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      " ord-1",
+      23,
+      "fries x3"
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "x",
+      2,
+      "شاورما دجاج\n\n٤ x burger\n\n2 cola"
+     ],
+     [
+      "X",
+      20,
+      "5 x falafel\n\n\n\n\n\ncola x3"
+     ],
+     [
+      "ord-1",
+      11,
+      ""
+     ]
+    ],
+    5,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      23,
+      "\r\n2 cola\r\n"
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "Ord-٢ ",
+      6,
+      "  \r\ncoupon: OFF25\r\n2 cola\r\ncoupon: OFF25\r\n3 7up\r\n3 7up\r\ncoupon: PCT10"
+     ],
+     [
+      "ORD-2",
+      17,
+      "  \ncoupon: BOGO:burger\n7up 2\n  "
+     ],
+     [
+      "ord-1",
+      28,
+      "burger 2\n5× falafel\ncoupon: FREE\n10 cola\n10× shawarma wrap\ncoupon: PCT10\n"
+     ],
+     [
+      "x",
+      11,
+      "  \n\n\n\ncoupon:\n\n4x falafel\n\n"
+     ],
+     [
+      "ord-1",
+      30,
+      "  \n\n"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "ORD-1",
+      4,
+      "2 cola\ncoupon: FREE\ncola x3\ncoupon: BOGO:burger\n٤x 7up"
+     ],
+     [
+      " ord-1",
+      23,
+      "7up 2\nCOUPON: OFF500\nburger 2\n  \n2 cola\n"
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      6,
+      "  \r\n\r\ncoupon: OFF25"
+     ],
+     [
+      "ord-1",
+      0,
+      "burger x3\n2 cola\nfries 2\n2 cola"
+     ],
+     [
+      "ORD-1",
+      18,
+      "2 cola\n\n  "
+     ]
+    ],
+    1,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "x",
+      22,
+      "falafel\n\n\n\ncoupon: OFF25\n\n  "
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "X",
+      20,
+      "\r\n5 x 7up\r\n3 shawarma wrap\r\n2 cola"
+     ],
+     [
+      "x",
+      17,
+      "  \ncoupon: BOGO:burger\n"
+     ],
+     [
+      "ord-1",
+      17,
+      "  \r\ncoupon:\r\nشاورما دجاج\r\ncola 2\r\nfalafel 2\r\n٤x burger"
+     ],
+     [
+      "Ord-٢ ",
+      14,
+      "2 cola"
+     ],
+     [
+      "ORD-2",
+      27,
+      "  \n\nshawarma wrap"
+     ]
+    ],
+    20,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "Ord-٢ ",
+      4,
+      "fries 2\r\n2 cola\r\n\r\n  \r\n  "
+     ]
+    ],
+    3,
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261005_0001",
+  "contract_sha256": "4f60ba79cba832dbc098dc5c13aac548152b6ccb60d75ab80f7dff2d91a4cdc3",
+  "config_sha256": "e67d23e7820c49a8051dac2831f38290f5e72f66c8db5079eeb60d82f14894c0",
+  "units": [
+    {
+      "unit_id": "u03",
+      "contract_sha256": "4f60ba79cba832dbc098dc5c13aac548152b6ccb60d75ab80f7dff2d91a4cdc3",
+      "final_sha256": "d9e9767b2d7dbd9f553c618793afcb91edab2f0bf879e7be0b09b46d45981212",
+      "candidates": [
+        {
+          "model": {
+            "provider_id": "prov-a",
+            "model_id": "model-x",
+            "family": "famA"
+          },
+          "strategy": "from_spec",
+          "gates": {
+            "parse": "pass",
+            "lint_types": "pass",
+            "signature": "pass",
+            "sast_secrets": "pass",
+            "acceptance": "pass",
+            "property_fuzz": "skipped",
+            "differential": "pass"
+          },
+          "defects_caught": [],
+          "output_sha256": "d0f631ca1ddba8db3bcfcb9e057cdc98d0379f1bee00e75a545147a27dadd982"
+        },
+        {
+          "model": {
+            "provider_id": "prov-b",
+            "model_id": "model-y",
+            "family": "famB"
+          },
+          "strategy": "tests_first",
+          "gates": {
+            "parse": "pass",
+            "lint_types": "fail"
+          },
+          "defects_caught": [
+            "api"
+          ],
+          "output_sha256": "9c0abe51c6e6655d81de2d044d4fb194931f058c0426c67c7285d8f5657ed64a"
+        },
+        {
+          "model": {
+            "provider_id": "prov-c",
+            "model_id": "model-z",
+            "family": "famC"
+          },
+          "strategy": "template_adapt",
+          "gates": {
+            "parse": "pass",
+            "acceptance": "pass",
+            "differential": "pass"
+          },
+          "defects_caught": [],
+          "output_sha256": "7c1c97df17c066924822b0af09a65251554962c61e23329aed04cd19020dc3b8"
+        }
+      ],
+      "chosen": 0,
+      "tests": {
+        "state": "dual_agreed",
+        "stub_check_passed": true,
+        "strength": {
+          "line_cov": 0.91,
+          "branch_cov": 0.84,
+          "mutation_score": 0.7
+        }
+      },
+      "differential": {
+        "n_pass": 2,
+        "groups": 1,
+        "agreed": true,
+        "inputs_tested": 200
+      },
+      "repairs": [],
+      "difficulty": 0.45,
+      "risk": {
+        "score": 0.38,
+        "components": {
+          "difficulty": 0.2025,
+          "single_candidate_passed": 0.0,
+          "tests_disputed": 0.0
+        },
+        "flagged": false,
+        "flag_reason": "none"
+      },
+      "phase3": {
+        "conformance": "pass",
+        "e2e": "pass",
+        "fresh_eyes": "not_run"
+      }
+    }
+  ],
+  "run_checks": {
+    "clean_room": "pass",
+    "cross_unit_consistency": "pass",
+    "security_scan": "pass",
+    "package_integrity": "not_applicable",
+    "smoke_run": "pass"
+  },
+  "usage": {
+    "llm_calls": 31,
+    "claude_calls": 0,
+    "tokens_in": 42000,
+    "tokens_out": 11000,
+    "sandbox_cpu_s": 190.5,
+    "wall_s": 171.2,
+    "calls_by_model": {
+      "model-x": 9,
+      "model-y": 8,
+      "model-z": 8
+    }
+  },
+  "provenance": {
+    "pipeline_version": "1.0.0",
+    "prompt_set_sha256": "423d751d64b41dfb8ec69abc4ed12b8dedca2e97cd95f14deaa78a0b9686a153"
+  }
+}

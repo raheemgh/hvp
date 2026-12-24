@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lease_report.schema.json",
+  "title": "LeaseReport",
+  "description": "Outcome reported back for every lease; drives breakers, quotas and per-(model,capability) quality statistics.",
+  "type": "object",
+  "properties": {
+    "lease_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "rate_limited",
+        "quota_exhausted",
+        "timeout",
+        "http_error",
+        "malformed_output",
+        "refused"
+      ]
+    },
+    "http_status": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "latency_ms": {
+      "$ref": "common.schema.json#/$defs/count"
+    },
+    "tokens_in": {
+      "$ref": "common.schema.json#/$defs/count"
+    },
+    "tokens_out": {
+      "$ref": "common.schema.json#/$defs/count"
+    },
+    "schema_valid": {
+      "type": "boolean"
+    },
+    "downstream_result": {
+      "enum": [
+        "unknown",
+        "accepted",
+        "rejected_by_gate",
+        "rejected_by_vote"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 300
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "lease_id",
+    "outcome",
+    "latency_ms"
+  ]
+}

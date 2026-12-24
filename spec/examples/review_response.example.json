@@ -1,0 +1,22 @@
+{
+  "packet_id": "pk_0001",
+  "overall": "ship_warn",
+  "unit_verdicts": [
+    {
+      "unit_id": "u03",
+      "verdict": "fix",
+      "issues": [
+        "page_size=0 raises ZeroDivisionError"
+      ],
+      "patch_unified_diff": "--- a/app/handler.py\n+++ b/app/handler.py\n@@ -1 +1 @@\n-x\n+y\n"
+    }
+  ],
+  "oracle_conflicts": [],
+  "answers": [
+    {
+      "question_id": "q1",
+      "answer": "yes"
+    }
+  ],
+  "notes": "Add validation page_size>=1."
+}

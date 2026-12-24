@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "id": "script",
+  "title": "Data/CLI script",
+  "version": "1.0.0",
+  "description": "A script or small CLI that transforms input data to output data under explicit rules, verified against golden input/output pairs.",
+  "triggers": {
+    "examples": [
+      "a script that converts the orders CSV into a JSON file grouped by customer",
+      "CLI to merge two JSON files and drop duplicates by id"
+    ],
+    "negatives": [
+      "write an HTTP endpoint",
+      "fix the bug in the importer"
+    ]
+  },
+  "slots": [
+    {
+      "name": "input_format",
+      "kind": "string",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "output_format",
+      "kind": "string",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "rules",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "examples",
+      "kind": "list",
+      "required": true,
+      "span_required": true,
+      "min": 2
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "parser",
+      "title": "Input parser",
+      "role_tag": "data",
+      "deps": [],
+      "difficulty_prior": 0.3,
+      "pure": true
+    },
+    {
+      "key": "transform",
+      "title": "Transformation",
+      "role_tag": "algo",
+      "deps": [
+        "parser"
+      ],
+      "difficulty_prior": 0.45,
+      "pure": true
+    },
+    {
+      "key": "cli",
+      "title": "CLI / writer",
+      "role_tag": "glue",
+      "deps": [
+        "transform"
+      ],
+      "difficulty_prior": 0.25,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "golden_examples",
+      "property_spec"
+    ],
+    "test_generation": "Golden input/output pairs are authoritative. Properties (idempotence, round-trip, order-independence) are added where they hold.",
+    "required_inputs": [
+      "at least 2 golden input/output pairs"
+    ],
+    "min_examples": 2
+  },
+  "gates": {
+    "disabled": []
+  },
+  "e2e": {
+    "kind": "cli_golden",
+    "notes": "Run the CLI on golden files in the clean room."
+  },
+  "risk": {
+    "prior": 0.2
+  }
+}

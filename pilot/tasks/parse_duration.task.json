@@ -1,0 +1,364 @@
+{
+ "schema_version": "1.0",
+ "id": "parse_duration",
+ "lang": "python",
+ "function": "parse_duration",
+ "params": [
+  "s"
+ ],
+ "spec": "parse_duration(s) converts a duration string such as '1h30m', '2d' or '45s' into a whole number of seconds. Strip the string and lowercase it; if it is then empty raise ValueError. Units: d=86400, h=3600, m=60, s=1. Each unit may appear at most once, in any order ('1m1h' is valid), and must directly follow a number made of digits. Space characters are ignored anywhere (so digits separated by spaces join into one number). Raise ValueError for: any other character, a unit with no number before it, a repeated unit, or digits at the end with no unit. '0s' is valid and gives 0; leading zeros are fine ('007s' is 7).",
+ "difficulty": 0.6,
+ "allowed_imports": [],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "1h30m"
+   ],
+   "expected": {
+    "ok": 5400
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "45s"
+   ],
+   "expected": {
+    "ok": 45
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "2d"
+   ],
+   "expected": {
+    "ok": 172800
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "10m"
+   ],
+   "expected": {
+    "ok": 600
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "1d2h3m4s"
+   ],
+   "expected": {
+    "ok": 93784
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    " 14D37 96d14D"
+   ]
+  },
+  {
+   "args": [
+    " 3S1m"
+   ]
+  },
+  {
+   "args": [
+    "65x73 50d56x"
+   ]
+  },
+  {
+   "args": [
+    "93x58 5"
+   ]
+  },
+  {
+   "args": [
+    "33M45S"
+   ]
+  },
+  {
+   "args": [
+    " 90M52S"
+   ]
+  },
+  {
+   "args": [
+    " 16s22x6x84 "
+   ]
+  },
+  {
+   "args": [
+    " 29x"
+   ]
+  },
+  {
+   "args": [
+    " 43H78 "
+   ]
+  },
+  {
+   "args": [
+    "79m69 11d92s"
+   ]
+  },
+  {
+   "args": [
+    " 78S52S"
+   ]
+  },
+  {
+   "args": [
+    "93H3S15D83s"
+   ]
+  },
+  {
+   "args": [
+    "37m29s5"
+   ]
+  },
+  {
+   "args": [
+    "39s52s"
+   ]
+  },
+  {
+   "args": [
+    " 31S95s72S5"
+   ]
+  },
+  {
+   "args": [
+    "47H"
+   ]
+  },
+  {
+   "args": [
+    " 21m5"
+   ]
+  },
+  {
+   "args": [
+    "63m92H82M5"
+   ]
+  },
+  {
+   "args": [
+    "89s98S5"
+   ]
+  },
+  {
+   "args": [
+    "74D75 97d"
+   ]
+  },
+  {
+   "args": [
+    " 17H40s"
+   ]
+  },
+  {
+   "args": [
+    "34d72S20M9M"
+   ]
+  },
+  {
+   "args": [
+    "10H5"
+   ]
+  },
+  {
+   "args": [
+    " 20m44d"
+   ]
+  },
+  {
+   "args": [
+    "88x39d"
+   ]
+  },
+  {
+   "args": [
+    "87d90m5"
+   ]
+  },
+  {
+   "args": [
+    "29D67h75h"
+   ]
+  },
+  {
+   "args": [
+    "47m50d16s"
+   ]
+  },
+  {
+   "args": [
+    "67H21 8D"
+   ]
+  },
+  {
+   "args": [
+    " 7M15S55M5"
+   ]
+  },
+  {
+   "args": [
+    " 17h40H24m"
+   ]
+  },
+  {
+   "args": [
+    " 20M"
+   ]
+  },
+  {
+   "args": [
+    "18d5"
+   ]
+  },
+  {
+   "args": [
+    "56H67h48m95x"
+   ]
+  },
+  {
+   "args": [
+    " 65S55s"
+   ]
+  },
+  {
+   "args": [
+    "54h87d17d"
+   ]
+  },
+  {
+   "args": [
+    "42D81M32s"
+   ]
+  },
+  {
+   "args": [
+    "26S9x66 "
+   ]
+  },
+  {
+   "args": [
+    " 9d31S32S52s"
+   ]
+  },
+  {
+   "args": [
+    " 65H5"
+   ]
+  },
+  {
+   "args": [
+    " 17d56D88D5"
+   ]
+  },
+  {
+   "args": [
+    "74M29H76x"
+   ]
+  },
+  {
+   "args": [
+    " 41 92M5"
+   ]
+  },
+  {
+   "args": [
+    " 74M67H"
+   ]
+  },
+  {
+   "args": [
+    " 61 39M"
+   ]
+  },
+  {
+   "args": [
+    " 99S25H5"
+   ]
+  },
+  {
+   "args": [
+    " 99 57H"
+   ]
+  },
+  {
+   "args": [
+    " 29D5h63S5"
+   ]
+  },
+  {
+   "args": [
+    "57h92S72D"
+   ]
+  },
+  {
+   "args": [
+    " 79 92H62s"
+   ]
+  },
+  {
+   "args": [
+    " 68h27h13h5"
+   ]
+  },
+  {
+   "args": [
+    "59x11m99S70 5"
+   ]
+  },
+  {
+   "args": [
+    " 86d2S18x5"
+   ]
+  },
+  {
+   "args": [
+    " 81d"
+   ]
+  },
+  {
+   "args": [
+    " 8D4M15 71h5"
+   ]
+  },
+  {
+   "args": [
+    "89D27S"
+   ]
+  },
+  {
+   "args": [
+    "73s5"
+   ]
+  },
+  {
+   "args": [
+    " 29s27M67S96h"
+   ]
+  },
+  {
+   "args": [
+    "18h96x55H75h5"
+   ]
+  },
+  {
+   "args": [
+    "28m81M69M"
+   ]
+  }
+ ]
+}

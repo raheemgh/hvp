@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "id": "refactor",
+  "title": "Refactor",
+  "version": "1.0.0",
+  "description": "Restructure existing code without changing observable behaviour. The old code is the oracle.",
+  "triggers": {
+    "examples": [
+      "refactor the orders module to remove duplication, keep the public API",
+      "split this 600-line file into modules"
+    ],
+    "negatives": [
+      "fix the crash",
+      "add a feature"
+    ]
+  },
+  "slots": [
+    {
+      "name": "target",
+      "kind": "string",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "goal",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "public_api_preserved",
+      "kind": "boolean",
+      "required": false,
+      "span_required": true,
+      "default": "true"
+    },
+    {
+      "name": "constraints",
+      "kind": "free_text",
+      "required": false,
+      "span_required": true
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "characterization",
+      "title": "Characterization tests from old code",
+      "role_tag": "glue",
+      "deps": [],
+      "difficulty_prior": 0.35,
+      "pure": false
+    },
+    {
+      "key": "refactor",
+      "title": "Refactored unit(s)",
+      "role_tag": "algo",
+      "deps": [
+        "characterization"
+      ],
+      "difficulty_prior": 0.5,
+      "pure": false
+    },
+    {
+      "key": "equivalence",
+      "title": "Old-vs-new equivalence check",
+      "role_tag": "glue",
+      "deps": [
+        "refactor"
+      ],
+      "difficulty_prior": 0.3,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "reference_impl",
+      "property_spec"
+    ],
+    "test_generation": "Generate inputs, run old and new implementations, outputs must match except for differences declared in the request.",
+    "required_inputs": [
+      "the original source",
+      "declared allowed behaviour changes (may be none)"
+    ],
+    "min_examples": 0
+  },
+  "gates": {
+    "disabled": []
+  },
+  "e2e": {
+    "kind": "characterization",
+    "notes": "Old vs new on recorded inputs."
+  },
+  "risk": {
+    "prior": 0.3
+  }
+}

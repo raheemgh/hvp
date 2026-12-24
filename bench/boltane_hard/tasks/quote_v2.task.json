@@ -1,0 +1,2441 @@
+{
+ "schema_version": "1.0",
+ "id": "quote_v2",
+ "lang": "python",
+ "function": "quote_v2",
+ "params": [
+  "lines",
+  "menu",
+  "coupons",
+  "member"
+ ],
+ "spec": "quote_v2(lines, menu, coupons, member) prices a restaurant order. menu is a non-empty dict name (str) -> [price, vat_rate, category]: price an int >= 0 in minor units that already INCLUDES VAT, vat_rate one of the ints 0, 5, 15, 20 (percent) and category a non-empty str without ':'. lines is a non-empty list of [name, qty] (name a key of menu, qty an int 1..99); lines with the same name are merged by adding their quantities (the merged line keeps the position of the first one), and the merged quantities of all lines must add up to at most 999 units. coupons is a list of at most two str, member a bool. ValueError for any violation (a bool never counts as an int).\nAmounts: line_total = price * merged qty; subtotal = the sum of the line totals. Coupons (each is stripped of surrounding whitespace first): 'PCT<n>' (n written as one or two ASCII digits, 1 <= n <= 50), 'OFF<m>' (m ASCII digits, m >= 1) and 'CAT:<category>:<n>' (n one to three ASCII digits, 1 <= n <= 100; the category is compared case-sensitively and must be the category of at least one menu entry, even one that is not in the order); the keywords PCT, OFF and CAT are case-insensitive. Any other coupon is invalid. Two coupons are allowed only when they are one percentage-type coupon ('PCT' or 'CAT') and one 'OFF'; two percentage-type coupons, or two 'OFF' coupons, are invalid. Discounts are computed in this order, each on what is left: (1) member discount = subtotal // 20 when member is true, else 0; let rest = subtotal - member discount. (2) percentage-type coupon: 'PCT<n>' gives rest * n // 100; 'CAT:<c>:<n>' gives min(S_c * n // 100, rest), where S_c is the sum of the line totals of the lines whose menu category is c. (3) 'OFF<m>' gives min(m, rest - percentage discount). discount = the three added up; total = subtotal - discount.\nVAT: the discount is shared out over the lines in proportion to their line totals, by the largest-remainder method: each line gets floor(discount * line_total / subtotal); the units still missing are given one each to the lines with the largest remainders (discount * line_total) % subtotal, ties going to the earlier line (nothing is shared when discount or subtotal is 0). A line's amount after discount a = line_total - its share. The VAT contained in a line is a * r / (100 + r) with r the line's vat_rate, rounded to the nearest integer, exact halves rounding UP. vat = the sum of the lines' VAT; net = total - vat.\nResult: a dict with the keys 'subtotal', 'discount', 'member_discount', 'coupon_discount' (the discounts of steps 2 and 3 together), 'total', 'vat', 'net' and 'lines' (a list, in merged order, of [name, qty, line_total, amount_after_discount, vat]).",
+ "difficulty": 0.9,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string",
+  "datetime",
+  "heapq"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "water",
+      1
+     ]
+    ],
+    {
+     "burger": [
+      2500,
+      15,
+      "food"
+     ],
+     "cola": [
+      500,
+      5,
+      "drink"
+     ],
+     "water": [
+      300,
+      0,
+      "drink"
+     ],
+     "wrap": [
+      1800,
+      15,
+      "food"
+     ],
+     "kunafa": [
+      1200,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     "PCT10",
+     "OFF200"
+    ],
+    true
+   ],
+   "expected": {
+    "ok": {
+     "subtotal": 6800,
+     "discount": 1186,
+     "member_discount": 340,
+     "coupon_discount": 846,
+     "total": 5614,
+     "vat": 597,
+     "net": 5017,
+     "lines": [
+      [
+       "burger",
+       2,
+       5000,
+       4128,
+       538
+      ],
+      [
+       "cola",
+       3,
+       1500,
+       1238,
+       59
+      ],
+      [
+       "water",
+       1,
+       300,
+       248,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "kunafa",
+      1
+     ]
+    ],
+    {
+     "burger": [
+      2500,
+      15,
+      "food"
+     ],
+     "cola": [
+      500,
+      5,
+      "drink"
+     ],
+     "water": [
+      300,
+      0,
+      "drink"
+     ],
+     "wrap": [
+      1800,
+      15,
+      "food"
+     ],
+     "kunafa": [
+      1200,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     "cat:dessert:50"
+    ],
+    false
+   ],
+   "expected": {
+    "ok": {
+     "subtotal": 6200,
+     "discount": 600,
+     "member_discount": 0,
+     "coupon_discount": 600,
+     "total": 5600,
+     "vat": 641,
+     "net": 4959,
+     "lines": [
+      [
+       "burger",
+       2,
+       5000,
+       4516,
+       589
+      ],
+      [
+       "kunafa",
+       1,
+       1200,
+       1084,
+       52
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": [
+      2500,
+      15,
+      "food"
+     ],
+     "cola": [
+      500,
+      5,
+      "drink"
+     ],
+     "water": [
+      300,
+      0,
+      "drink"
+     ],
+     "wrap": [
+      1800,
+      15,
+      "food"
+     ],
+     "kunafa": [
+      1200,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     "PCT10",
+     "PCT20"
+    ],
+    false
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    [
+     [
+      "water",
+      3
+     ],
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "burger": [
+      2500,
+      15,
+      "food"
+     ],
+     "cola": [
+      500,
+      5,
+      "drink"
+     ],
+     "water": [
+      300,
+      0,
+      "drink"
+     ],
+     "wrap": [
+      1800,
+      15,
+      "food"
+     ],
+     "kunafa": [
+      1200,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     " off100 "
+    ],
+    true
+   ],
+   "expected": {
+    "ok": {
+     "subtotal": 2700,
+     "discount": 235,
+     "member_discount": 135,
+     "coupon_discount": 100,
+     "total": 2465,
+     "vat": 214,
+     "net": 2251,
+     "lines": [
+      [
+       "water",
+       3,
+       900,
+       822,
+       0
+      ],
+      [
+       "wrap",
+       1,
+       1800,
+       1643,
+       214
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    [
+     [
+      "burger",
+      3
+     ],
+     [
+      "kunafa",
+      5
+     ],
+     [
+      "kunafa",
+      4
+     ]
+    ],
+    {
+     "kunafa": [
+      125,
+      15,
+      "dessert"
+     ],
+     "burger": [
+      550,
+      5,
+      "food"
+     ]
+    },
+    [
+     "OFF2079",
+     "pct5"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "wrap": [
+      375,
+      15,
+      "dessert"
+     ],
+     "burger": [
+      600,
+      0,
+      "drink"
+     ],
+     "water": [
+      875,
+      0,
+      "food"
+     ]
+    },
+    [
+     "PCT46",
+     "OFF404"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "water",
+      2
+     ],
+     [
+      "burger",
+      2
+     ]
+    ],
+    {
+     "tea": [
+      600,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      1000,
+      20,
+      "food"
+     ],
+     "water": [
+      100,
+      15,
+      "food"
+     ]
+    },
+    [
+     "",
+     "pct32"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      4
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "kunafa",
+      4
+     ]
+    ],
+    {
+     "wrap": [
+      225,
+      5,
+      "drink"
+     ],
+     "kunafa": [
+      400,
+      20,
+      "drink"
+     ]
+    },
+    [
+     "pct26",
+     "PCT36"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "water",
+      2
+     ]
+    ],
+    {
+     "wrap": [
+      975,
+      15,
+      "food"
+     ],
+     "water": [
+      300,
+      20,
+      "drink"
+     ],
+     "kunafa": [
+      250,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      250,
+      5,
+      "food"
+     ]
+    },
+    [
+     "OFF2727",
+     "off1635"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      4
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "burger",
+      4
+     ],
+     [
+      "cola",
+      2
+     ],
+     [
+      "burger",
+      3
+     ]
+    ],
+    {
+     "wrap": [
+      800,
+      5,
+      "food"
+     ],
+     "cola": [
+      600,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      450,
+      0,
+      "dessert"
+     ],
+     "water": [
+      900,
+      20,
+      "drink"
+     ]
+    },
+    [
+     "OFF0"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      3
+     ],
+     [
+      "water",
+      2
+     ],
+     [
+      "water",
+      4
+     ],
+     [
+      "tea",
+      3
+     ]
+    ],
+    {
+     "cola": [
+      750,
+      20,
+      "food"
+     ],
+     "burger": [
+      725,
+      5,
+      "food"
+     ],
+     "tea": [
+      175,
+      20,
+      "drink"
+     ],
+     "water": [
+      25,
+      20,
+      "dessert"
+     ],
+     "kunafa": [
+      175,
+      15,
+      "dessert"
+     ]
+    },
+    [
+     "PCT28",
+     "PCT8"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      1
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "kunafa",
+      5
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "water",
+      2
+     ]
+    ],
+    {
+     "tea": [
+      300,
+      5,
+      "drink"
+     ],
+     "water": [
+      400,
+      0,
+      "food"
+     ],
+     "kunafa": [
+      225,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      125,
+      15,
+      "food"
+     ]
+    },
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "nope",
+      1
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "water",
+      2
+     ],
+     [
+      "tea",
+      5
+     ]
+    ],
+    {
+     "burger": [
+      350,
+      20,
+      "dessert"
+     ],
+     "water": [
+      175,
+      5,
+      "food"
+     ],
+     "kunafa": [
+      400,
+      20,
+      "drink"
+     ],
+     "tea": [
+      500,
+      20,
+      "food"
+     ]
+    },
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      5
+     ],
+     [
+      "water",
+      1
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "water",
+      2
+     ],
+     [
+      "burger",
+      5
+     ]
+    ],
+    {
+     "water": [
+      375,
+      20,
+      "food"
+     ],
+     "cola": [
+      250,
+      0,
+      "drink"
+     ],
+     "burger": [
+      650,
+      0,
+      "drink"
+     ],
+     "tea": [
+      200,
+      0,
+      "dessert"
+     ]
+    },
+    [
+     "pct46"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      4
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      3
+     ],
+     [
+      "kunafa",
+      2
+     ],
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "burger": [
+      150,
+      20,
+      "food"
+     ],
+     "kunafa": [
+      200,
+      15,
+      "dessert"
+     ]
+    },
+    [
+     " Pct44",
+     "CAT:food:4"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      4
+     ]
+    ],
+    {
+     "wrap": [
+      600,
+      20,
+      "drink"
+     ],
+     "kunafa": [
+      700,
+      5,
+      "dessert"
+     ],
+     "water": [
+      875,
+      15,
+      "dessert"
+     ],
+     "burger": [
+      200,
+      20,
+      "food"
+     ],
+     "tea": [
+      325,
+      20,
+      "drink"
+     ]
+    },
+    [
+     " Pct16",
+     "CAT:nothing:10"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      2
+     ],
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "tea": [
+      75,
+      0,
+      "dessert"
+     ],
+     "kunafa": [
+      150,
+      20,
+      "dessert"
+     ],
+     "water": [
+      125,
+      5,
+      "food"
+     ],
+     "burger": [
+      850,
+      15,
+      "food"
+     ]
+    },
+    [
+     "CAT:food:14",
+     " Pct18"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      5
+     ],
+     [
+      "cola",
+      5
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "water": [
+      500,
+      0,
+      "food"
+     ],
+     "kunafa": [
+      750,
+      0,
+      "food"
+     ],
+     "cola": [
+      450,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      475,
+      20,
+      "food"
+     ],
+     "wrap": [
+      325,
+      20,
+      "dessert"
+     ]
+    },
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "kunafa": [
+      25,
+      5,
+      "food"
+     ],
+     "cola": [
+      450,
+      5,
+      "dessert"
+     ],
+     "water": [
+      425,
+      5,
+      "drink"
+     ],
+     "wrap": [
+      375,
+      15,
+      "food"
+     ]
+    },
+    [
+     "CAT:nothing:10",
+     "PCT45"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      2
+     ],
+     [
+      "tea",
+      4
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "tea",
+      4
+     ]
+    ],
+    {
+     "cola": [
+      400,
+      20,
+      "drink"
+     ],
+     "water": [
+      825,
+      20,
+      "dessert"
+     ],
+     "tea": [
+      600,
+      20,
+      "drink"
+     ],
+     "burger": [
+      1000,
+      20,
+      "drink"
+     ]
+    },
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      1
+     ],
+     [
+      "wrap",
+      4
+     ],
+     [
+      "tea",
+      2
+     ]
+    ],
+    {
+     "burger": [
+      850,
+      20,
+      "food"
+     ],
+     "wrap": [
+      225,
+      20,
+      "dessert"
+     ],
+     "water": [
+      375,
+      20,
+      "food"
+     ],
+     "cola": [
+      850,
+      15,
+      "food"
+     ],
+     "tea": [
+      350,
+      15,
+      "food"
+     ]
+    },
+    [
+     "pct20"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      4
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "cola": [
+      875,
+      0,
+      "drink"
+     ],
+     "wrap": [
+      850,
+      20,
+      "food"
+     ]
+    },
+    [
+     " Pct6",
+     "CAT:drink:94"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "cola",
+      5
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "wrap": [
+      425,
+      15,
+      "dessert"
+     ],
+     "kunafa": [
+      100,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      750,
+      20,
+      "food"
+     ],
+     "cola": [
+      250,
+      15,
+      "dessert"
+     ],
+     "water": [
+      675,
+      20,
+      "food"
+     ]
+    },
+    [
+     "off334",
+     "CAT:food:26"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ],
+     [
+      "burger",
+      4
+     ],
+     [
+      "water",
+      1
+     ]
+    ],
+    {
+     "burger": [
+      975,
+      15,
+      "dessert"
+     ],
+     "water": [
+      725,
+      5,
+      "food"
+     ]
+    },
+    [
+     "PCT2",
+     ""
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      1
+     ],
+     [
+      "cola",
+      2
+     ],
+     [
+      "kunafa",
+      5
+     ]
+    ],
+    {
+     "cola": [
+      400,
+      20,
+      "food"
+     ],
+     "kunafa": [
+      825,
+      20,
+      "food"
+     ]
+    },
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "wrap": [
+      425,
+      20,
+      "drink"
+     ],
+     "cola": [
+      600,
+      5,
+      "food"
+     ]
+    },
+    [
+     "CAT:food:59"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "nope",
+      2
+     ],
+     [
+      "water",
+      3
+     ],
+     [
+      "kunafa",
+      4
+     ]
+    ],
+    {
+     "kunafa": [
+      200,
+      20,
+      "food"
+     ],
+     "water": [
+      475,
+      20,
+      "food"
+     ]
+    },
+    [
+     "CAT:food:17",
+     "off1473"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      1
+     ],
+     [
+      "cola",
+      5
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "cola",
+      5
+     ],
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "cola": [
+      125,
+      20,
+      "dessert"
+     ],
+     "kunafa": [
+      375,
+      0,
+      "drink"
+     ]
+    },
+    [
+     " Pct11"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      5
+     ],
+     [
+      "kunafa",
+      5
+     ],
+     [
+      "wrap",
+      3
+     ],
+     [
+      "kunafa",
+      1
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "wrap": [
+      625,
+      5,
+      "food"
+     ],
+     "kunafa": [
+      525,
+      15,
+      "food"
+     ]
+    },
+    [
+     "PCT51",
+     "pct6"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      3
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      4
+     ],
+     [
+      "water",
+      5
+     ]
+    ],
+    {
+     "tea": [
+      950,
+      20,
+      "food"
+     ],
+     "cola": [
+      0,
+      0,
+      "food"
+     ],
+     "water": [
+      125,
+      5,
+      "food"
+     ],
+     "burger": [
+      875,
+      0,
+      "dessert"
+     ],
+     "wrap": [
+      950,
+      15,
+      "drink"
+     ]
+    },
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "cola",
+      5
+     ]
+    ],
+    {
+     "wrap": [
+      0,
+      15,
+      "drink"
+     ],
+     "kunafa": [
+      350,
+      0,
+      "food"
+     ],
+     "burger": [
+      125,
+      20,
+      "drink"
+     ],
+     "water": [
+      425,
+      20,
+      "food"
+     ],
+     "cola": [
+      225,
+      20,
+      "drink"
+     ]
+    },
+    [
+     "CAT:nothing:10"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      2
+     ],
+     [
+      "tea",
+      4
+     ],
+     [
+      "kunafa",
+      3
+     ],
+     [
+      "water",
+      5
+     ]
+    ],
+    {
+     "water": [
+      650,
+      20,
+      "food"
+     ],
+     "kunafa": [
+      575,
+      20,
+      "food"
+     ],
+     "wrap": [
+      625,
+      20,
+      "dessert"
+     ],
+     "tea": [
+      500,
+      0,
+      "food"
+     ]
+    },
+    [
+     "pct٣"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "wrap",
+      4
+     ],
+     [
+      "tea",
+      3
+     ],
+     [
+      "tea",
+      2
+     ]
+    ],
+    {
+     "wrap": [
+      0,
+      15,
+      "dessert"
+     ],
+     "tea": [
+      900,
+      15,
+      "drink"
+     ]
+    },
+    [
+     " Pct43"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      4
+     ],
+     [
+      "tea",
+      2
+     ],
+     [
+      "tea",
+      1
+     ],
+     [
+      "water",
+      1
+     ],
+     [
+      "water",
+      1
+     ]
+    ],
+    {
+     "water": [
+      275,
+      20,
+      "dessert"
+     ],
+     "tea": [
+      800,
+      0,
+      "food"
+     ]
+    },
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      5
+     ]
+    ],
+    {
+     "burger": [
+      675,
+      20,
+      "drink"
+     ],
+     "cola": [
+      800,
+      5,
+      "dessert"
+     ],
+     "kunafa": [
+      250,
+      5,
+      "dessert"
+     ],
+     "wrap": [
+      375,
+      20,
+      "drink"
+     ],
+     "water": [
+      750,
+      20,
+      "food"
+     ]
+    },
+    [
+     "CAT:food:101"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      4
+     ],
+     [
+      "wrap",
+      4
+     ]
+    ],
+    {
+     "wrap": [
+      500,
+      15,
+      "food"
+     ],
+     "water": [
+      875,
+      5,
+      "drink"
+     ]
+    },
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      3
+     ],
+     [
+      "kunafa",
+      3
+     ]
+    ],
+    {
+     "burger": [
+      775,
+      0,
+      "food"
+     ],
+     "kunafa": [
+      400,
+      20,
+      "dessert"
+     ],
+     "water": [
+      1000,
+      20,
+      "food"
+     ]
+    },
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      5
+     ],
+     [
+      "kunafa",
+      4
+     ],
+     [
+      "kunafa",
+      5
+     ],
+     [
+      "kunafa",
+      4
+     ]
+    ],
+    {
+     "tea": [
+      775,
+      15,
+      "dessert"
+     ],
+     "kunafa": [
+      875,
+      5,
+      "food"
+     ],
+     "cola": [
+      50,
+      5,
+      "drink"
+     ],
+     "burger": [
+      125,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     "OFF0",
+     " Pct7"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      4
+     ],
+     [
+      "burger",
+      5
+     ],
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "burger": [
+      825,
+      20,
+      "food"
+     ],
+     "cola": [
+      600,
+      20,
+      "dessert"
+     ],
+     "tea": [
+      200,
+      5,
+      "dessert"
+     ],
+     "kunafa": [
+      300,
+      5,
+      "food"
+     ]
+    },
+    [
+     "off283"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      2
+     ]
+    ],
+    {
+     "burger": [
+      425,
+      5,
+      "food"
+     ],
+     "tea": [
+      225,
+      20,
+      "food"
+     ],
+     "wrap": [
+      450,
+      20,
+      "food"
+     ],
+     "cola": [
+      600,
+      0,
+      "drink"
+     ]
+    },
+    [
+     "CAT:food:101"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      4
+     ],
+     [
+      "wrap",
+      1
+     ],
+     [
+      "water",
+      4
+     ],
+     [
+      "wrap",
+      5
+     ],
+     [
+      "water",
+      5
+     ]
+    ],
+    {
+     "wrap": [
+      450,
+      15,
+      "dessert"
+     ],
+     "kunafa": [
+      25,
+      5,
+      "drink"
+     ],
+     "water": [
+      325,
+      20,
+      "dessert"
+     ]
+    },
+    [
+     "off2276",
+     "pct36"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      5
+     ],
+     [
+      "water",
+      1
+     ]
+    ],
+    {
+     "water": [
+      775,
+      0,
+      "dessert"
+     ],
+     "tea": [
+      375,
+      0,
+      "food"
+     ],
+     "kunafa": [
+      675,
+      0,
+      "drink"
+     ]
+    },
+    [
+     "OFF1340",
+     "off2510"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      2
+     ],
+     [
+      "tea",
+      2
+     ],
+     [
+      "kunafa",
+      4
+     ],
+     [
+      "tea",
+      2
+     ],
+     [
+      "kunafa",
+      3
+     ]
+    ],
+    {
+     "tea": [
+      100,
+      20,
+      "dessert"
+     ],
+     "kunafa": [
+      975,
+      15,
+      "drink"
+     ]
+    },
+    [
+     "PCT51",
+     "CAT:dessert:96"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "nope",
+      1
+     ],
+     [
+      "cola",
+      2
+     ],
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "water": [
+      75,
+      5,
+      "dessert"
+     ],
+     "burger": [
+      350,
+      15,
+      "dessert"
+     ],
+     "tea": [
+      100,
+      20,
+      "drink"
+     ],
+     "cola": [
+      875,
+      15,
+      "drink"
+     ]
+    },
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      1
+     ],
+     [
+      "kunafa",
+      2
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "tea",
+      4
+     ],
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "cola": [
+      275,
+      5,
+      "food"
+     ],
+     "tea": [
+      625,
+      20,
+      "drink"
+     ],
+     "kunafa": [
+      575,
+      0,
+      "food"
+     ]
+    },
+    [
+     "CAT:drink:62",
+     "PCT1x"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": [
+      125,
+      5,
+      "drink"
+     ],
+     "cola": [
+      950,
+      20,
+      "dessert"
+     ]
+    },
+    [
+     "PCT51",
+     "CAT:drink:78"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "burger",
+      5
+     ]
+    ],
+    {
+     "tea": [
+      575,
+      15,
+      "dessert"
+     ],
+     "burger": [
+      850,
+      5,
+      "drink"
+     ],
+     "water": [
+      800,
+      0,
+      "food"
+     ],
+     "cola": [
+      700,
+      20,
+      "dessert"
+     ],
+     "wrap": [
+      25,
+      0,
+      "drink"
+     ]
+    },
+    [
+     "off2456"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      5
+     ],
+     [
+      "kunafa",
+      3
+     ]
+    ],
+    {
+     "burger": [
+      125,
+      15,
+      "food"
+     ],
+     "kunafa": [
+      975,
+      20,
+      "food"
+     ],
+     "cola": [
+      725,
+      15,
+      "food"
+     ],
+     "wrap": [
+      925,
+      0,
+      "dessert"
+     ],
+     "water": [
+      475,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     "CAT:food:74"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "water",
+      5
+     ],
+     [
+      "kunafa",
+      1
+     ],
+     [
+      "kunafa",
+      5
+     ],
+     [
+      "burger",
+      5
+     ]
+    ],
+    {
+     "water": [
+      575,
+      0,
+      "dessert"
+     ],
+     "kunafa": [
+      1000,
+      15,
+      "dessert"
+     ],
+     "burger": [
+      825,
+      20,
+      "dessert"
+     ]
+    },
+    [
+     "pct٣",
+     "CAT:dessert:2"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      2
+     ],
+     [
+      "water",
+      4
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "kunafa",
+      2
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "wrap": [
+      325,
+      0,
+      "drink"
+     ],
+     "cola": [
+      975,
+      20,
+      "dessert"
+     ],
+     "water": [
+      125,
+      20,
+      "drink"
+     ],
+     "tea": [
+      500,
+      20,
+      "dessert"
+     ],
+     "kunafa": [
+      600,
+      15,
+      "food"
+     ]
+    },
+    [
+     "CAT:food:14",
+     "pct٣"
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "nope",
+      5
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "water",
+      1
+     ],
+     [
+      "water",
+      1
+     ]
+    ],
+    {
+     "water": [
+      925,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      250,
+      20,
+      "food"
+     ]
+    },
+    [
+     "pct13"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "burger",
+      3
+     ],
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "cola": [
+      700,
+      20,
+      "dessert"
+     ],
+     "burger": [
+      375,
+      20,
+      "drink"
+     ]
+    },
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "tea",
+      2
+     ],
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "water": [
+      800,
+      5,
+      "dessert"
+     ],
+     "cola": [
+      675,
+      20,
+      "drink"
+     ],
+     "wrap": [
+      750,
+      0,
+      "drink"
+     ],
+     "tea": [
+      425,
+      5,
+      "dessert"
+     ]
+    },
+    [
+     "off471",
+     "CAT:dessert:58"
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "kunafa",
+      1
+     ],
+     [
+      "kunafa",
+      2
+     ],
+     [
+      "cola",
+      4
+     ],
+     [
+      "cola",
+      4
+     ],
+     [
+      "cola",
+      4
+     ]
+    ],
+    {
+     "wrap": [
+      50,
+      20,
+      "dessert"
+     ],
+     "tea": [
+      300,
+      5,
+      "food"
+     ],
+     "kunafa": [
+      700,
+      20,
+      "food"
+     ],
+     "cola": [
+      775,
+      15,
+      "dessert"
+     ]
+    },
+    [
+     "CAT:food:98"
+    ],
+    true
+   ]
+  }
+ ]
+}

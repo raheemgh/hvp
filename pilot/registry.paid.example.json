@@ -1,0 +1,81 @@
+{
+ "schema_version": "1.0",
+ "providers": [
+  {
+   "id": "paid-cheap",
+   "base_url": "https://REPLACE-WITH-PROVIDER/v1",
+   "api_style": "openai_compatible",
+   "account_group": "paid-cheap",
+   "key_ref": "env:PAID_CHEAP_API_KEY",
+   "egress_profile": "direct",
+   "state": "active",
+   "multi_account_allowed": "unknown",
+   "data_policy": {
+    "trains_on_data": "unknown",
+    "retention_days": null,
+    "region": "unknown"
+   },
+   "models": [
+    {
+     "id": "REPLACE-MODEL-ID",
+     "family": "CHEAPFAM",
+     "context_tokens": 131072,
+     "capabilities": [
+      "codegen_api",
+      "repair"
+     ],
+     "limits": {
+      "rpm": 60,
+      "rpd": null,
+      "tpm": null,
+      "tpd": null
+     },
+     "reset": "utc_midnight",
+     "status": "active",
+     "canary": {
+      "pass_rate": null,
+      "last_run_at": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "paid-top",
+   "base_url": "https://REPLACE-WITH-PROVIDER/v1",
+   "api_style": "openai_compatible",
+   "account_group": "paid-top",
+   "key_ref": "env:PAID_TOP_API_KEY",
+   "egress_profile": "direct",
+   "state": "active",
+   "multi_account_allowed": "unknown",
+   "data_policy": {
+    "trains_on_data": "unknown",
+    "retention_days": null,
+    "region": "unknown"
+   },
+   "models": [
+    {
+     "id": "REPLACE-MODEL-ID",
+     "family": "TOPFAM",
+     "context_tokens": 200000,
+     "capabilities": [
+      "codegen_api",
+      "repair"
+     ],
+     "limits": {
+      "rpm": 30,
+      "rpd": null,
+      "tpm": null,
+      "tpd": null
+     },
+     "reset": "utc_midnight",
+     "status": "active",
+     "canary": {
+      "pass_rate": null,
+      "last_run_at": null
+     }
+    }
+   ]
+  }
+ ]
+}

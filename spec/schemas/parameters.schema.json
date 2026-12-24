@@ -1,0 +1,765 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "parameters.schema.json",
+  "title": "Parameters",
+  "description": "Tunable values of the pipeline. Every value is tracked in parameters.status.json as assumed | decision | documented | measured.",
+  "type": "object",
+  "properties": {
+    "phase1": {
+      "type": "object",
+      "properties": {
+        "s_min": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.95
+        },
+        "s_dual": {
+          "type": "boolean"
+        },
+        "s_confirm": {
+          "type": "boolean"
+        },
+        "retrieval": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "enum": [
+                "tfidf_cosine",
+                "bm25",
+                "local_embedding"
+              ]
+            },
+            "sim_hi": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 1.0
+            },
+            "sim_lo": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 0.7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "sim_hi",
+            "sim_lo"
+          ]
+        },
+        "classification": {
+          "type": "object",
+          "properties": {
+            "max_votes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "max_votes"
+          ]
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "trigger_s_below": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1.0
+            },
+            "trigger_sim_below": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 1.0
+            },
+            "contradiction": {
+              "type": "boolean"
+            },
+            "multi_intent": {
+              "type": "boolean"
+            },
+            "roundtrip": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "trigger_s_below",
+            "trigger_sim_below",
+            "contradiction",
+            "multi_intent",
+            "roundtrip"
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "properties": {
+            "models": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 3
+            },
+            "injection_scan": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "models",
+            "injection_scan"
+          ]
+        },
+        "preview": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "off",
+                "adaptive",
+                "always"
+              ]
+            },
+            "min_units": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "min_units"
+          ]
+        },
+        "novel_policy": {
+          "enum": [
+            "claude_contract",
+            "multi_planner"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "s_min",
+        "s_dual",
+        "s_confirm",
+        "retrieval",
+        "classification",
+        "checks",
+        "slots",
+        "preview",
+        "novel_policy"
+      ]
+    },
+    "phase2": {
+      "type": "object",
+      "properties": {
+        "candidates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "manifest_min_units": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 60
+        },
+        "tests": {
+          "type": "object",
+          "properties": {
+            "dual_writers": {
+              "type": "boolean"
+            },
+            "stub_check": {
+              "type": "boolean"
+            },
+            "mutation_boost": {
+              "type": "boolean"
+            },
+            "flaky_reruns": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "quarantine_unresolved": {
+              "type": "boolean"
+            },
+            "golden_authoritative": {
+              "type": "boolean"
+            },
+            "fallback_best_golden": {
+              "type": "boolean"
+            },
+            "hardcode_gate": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "dual_writers",
+            "stub_check",
+            "mutation_boost"
+          ]
+        },
+        "differential": {
+          "type": "object",
+          "properties": {
+            "min_inputs": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 5000
+            },
+            "tie_break": {
+              "enum": [
+                "lint_then_family_rank",
+                "shortest"
+              ]
+            },
+            "agreed_requires_distinct_families": {
+              "type": "boolean"
+            },
+            "split_search": {
+              "type": "object",
+              "properties": {
+                "max_inputs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20000
+                },
+                "max_found": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                "deadline_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "seed": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "min_inputs"
+          ]
+        },
+        "repair": {
+          "type": "object",
+          "properties": {
+            "ladder": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "alt_free",
+                  "strong_free",
+                  "paid_cheap",
+                  "paid_mid",
+                  "claude"
+                ]
+              },
+              "minItems": 1
+            },
+            "max_rungs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ladder",
+            "max_rungs"
+          ]
+        },
+        "unit_max_wall_s": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidates",
+        "manifest_min_units",
+        "tests",
+        "differential",
+        "repair",
+        "unit_max_wall_s"
+      ]
+    },
+    "phase3": {
+      "type": "object",
+      "properties": {
+        "thr_unit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5
+        },
+        "thr_run": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2.0
+        },
+        "topk": {
+          "type": "object",
+          "properties": {
+            "frac": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "min_units": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 60
+            },
+            "escalate": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "frac",
+            "min_units",
+            "escalate"
+          ]
+        },
+        "risk_weights": {
+          "type": "object",
+          "properties": {
+            "difficulty": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "single_candidate_passed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "differential_disagreement": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "per_repair": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "tests_disputed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "plan_dispute": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "novel": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "trusted_discount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            },
+            "test_strength": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "difficulty",
+            "single_candidate_passed",
+            "differential_disagreement",
+            "per_repair",
+            "tests_disputed",
+            "plan_dispute",
+            "novel",
+            "trusted_discount",
+            "test_strength"
+          ]
+        },
+        "fresh_eyes": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "min_risk": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "min_risk"
+          ]
+        },
+        "repair_budget": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "clean_room_timeout_s": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600
+        },
+        "escalation": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "manual_packet",
+                "api"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        "flagging": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "single_pass": {
+              "type": "boolean"
+            },
+            "diff_disagreement": {
+              "type": "boolean"
+            },
+            "repaired_min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "flaky": {
+              "type": "boolean"
+            },
+            "same_family_agreement": {
+              "type": "boolean"
+            },
+            "tests_disputed": {
+              "type": "boolean"
+            },
+            "known_failing": {
+              "type": "boolean"
+            },
+            "hard_difficulty": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "llm_only_oracle": {
+              "type": "boolean"
+            },
+            "monolithic": {
+              "type": "boolean"
+            },
+            "flaky_min_fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "thr_unit",
+        "thr_run",
+        "topk",
+        "risk_weights",
+        "fresh_eyes",
+        "repair_budget",
+        "clean_room_timeout_s",
+        "escalation"
+      ]
+    },
+    "budgets": {
+      "type": "object",
+      "properties": {
+        "normal": {
+          "type": "object",
+          "properties": {
+            "max_llm_calls": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 1000
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "max_llm_calls"
+          ]
+        },
+        "large": {
+          "type": "object",
+          "properties": {
+            "max_llm_calls": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 1000
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "max_llm_calls"
+          ]
+        },
+        "project": {
+          "type": "object",
+          "properties": {
+            "max_llm_calls": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 2000
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "max_llm_calls"
+          ]
+        },
+        "max_wall_s": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 14400
+        },
+        "max_claude_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "normal",
+        "large",
+        "project",
+        "max_wall_s",
+        "max_claude_calls"
+      ]
+    },
+    "ame": {
+      "type": "object",
+      "properties": {
+        "reserve_fraction_p0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.8
+        },
+        "breaker": {
+          "type": "object",
+          "properties": {
+            "failures": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "window_s": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 600
+            },
+            "open_s": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 3600
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "failures",
+            "window_s",
+            "open_s"
+          ]
+        },
+        "canary_interval_h": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+        },
+        "ewma_alpha": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1.0
+        },
+        "lease_ttl_s": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1800
+        },
+        "probation": {
+          "type": "object",
+          "properties": {
+            "traffic_cap_fraction": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 0.5
+            },
+            "promote_after_successes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "min_canary_pass_rate": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1
+            },
+            "default_rpm_unknown": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "traffic_cap_fraction",
+            "promote_after_successes",
+            "min_canary_pass_rate",
+            "default_rpm_unknown"
+          ]
+        },
+        "egress": {
+          "type": "object",
+          "properties": {
+            "health_interval_s": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 600
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "health_interval_s"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "reserve_fraction_p0",
+        "breaker",
+        "canary_interval_h",
+        "ewma_alpha",
+        "lease_ttl_s",
+        "probation",
+        "egress"
+      ]
+    },
+    "workers": {
+      "type": "object",
+      "properties": {
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "cpu_cores": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 8
+            },
+            "memory_mb": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 8192
+            },
+            "wall_s": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1800
+            },
+            "pids": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 4096
+            },
+            "disk_mb": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 8192
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cpu_cores",
+            "memory_mb",
+            "wall_s",
+            "pids",
+            "disk_mb"
+          ]
+        },
+        "warm_pool": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "concurrency",
+        "limits",
+        "warm_pool"
+      ]
+    },
+    "pilot": {
+      "type": "object",
+      "properties": {
+        "audit_initial_tasks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "audit_initial_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "audit_steady_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "audit_initial_tasks",
+        "audit_initial_fraction",
+        "audit_steady_fraction"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "phase1",
+    "phase2",
+    "phase3",
+    "budgets",
+    "ame",
+    "workers",
+    "pilot"
+  ]
+}

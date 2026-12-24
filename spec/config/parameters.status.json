@@ -1,0 +1,378 @@
+{
+ "phase1.s_min": {
+  "status": "assumed",
+  "note": "Minimum clarity score S before asking the user"
+ },
+ "phase1.s_dual": {
+  "status": "decision",
+  "note": "Average two independent S estimates"
+ },
+ "phase1.s_confirm": {
+  "status": "decision",
+  "note": "Re-estimate with a second model before blocking on S"
+ },
+ "phase1.retrieval.method": {
+  "status": "decision",
+  "note": "Local retrieval; no external embedding calls"
+ },
+ "phase1.retrieval.sim_hi": {
+  "status": "assumed",
+  "note": "Similarity treated as a confident pattern match; recalibrate for the chosen method"
+ },
+ "phase1.retrieval.sim_lo": {
+  "status": "assumed",
+  "note": "Below this the request resembles no pattern"
+ },
+ "phase1.classification.max_votes": {
+  "status": "decision",
+  "note": "Third vote before giving up on a pattern disagreement"
+ },
+ "phase1.checks.trigger_s_below": {
+  "status": "assumed",
+  "note": "Run contradiction/multi-intent checks only in the doubt zone"
+ },
+ "phase1.checks.trigger_sim_below": {
+  "status": "assumed",
+  "note": "same"
+ },
+ "phase1.checks.contradiction": {
+  "status": "decision",
+  "note": ""
+ },
+ "phase1.checks.multi_intent": {
+  "status": "decision",
+  "note": ""
+ },
+ "phase1.checks.roundtrip": {
+  "status": "decision",
+  "note": "Removed: no measured benefit, adds false blocks"
+ },
+ "phase1.slots.models": {
+  "status": "decision",
+  "note": "Two different-family models fill slots; a third resolves disputes"
+ },
+ "phase1.slots.injection_scan": {
+  "status": "decision",
+  "note": "Heuristic scan of free-text slot values"
+ },
+ "phase1.preview.mode": {
+  "status": "decision",
+  "note": "Show acceptance examples to the user when disputed, novel or large"
+ },
+ "phase1.preview.min_units": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase1.novel_policy": {
+  "status": "decision",
+  "note": "Novel requests: Claude authors the contract (fallback: multi_planner)"
+ },
+ "phase2.candidates": {
+  "status": "decision",
+  "note": "Three candidates per unit from three families/strategies"
+ },
+ "phase2.manifest_min_units": {
+  "status": "assumed",
+  "note": "Manifest-first from this many units"
+ },
+ "phase2.tests.dual_writers": {
+  "status": "decision",
+  "note": ""
+ },
+ "phase2.tests.stub_check": {
+  "status": "decision",
+  "note": "Known-bad stub must fail the tests"
+ },
+ "phase2.tests.mutation_boost": {
+  "status": "decision",
+  "note": "Measured +0.2pt for +21s in simulation; enable only if pilot shows value"
+ },
+ "phase2.differential.min_inputs": {
+  "status": "assumed",
+  "note": "Generated inputs for N-version comparison"
+ },
+ "phase2.repair.ladder": {
+  "status": "decision",
+  "note": "One attempt per rung, only the failing unit"
+ },
+ "phase2.repair.max_rungs": {
+  "status": "decision",
+  "note": ""
+ },
+ "phase2.unit_max_wall_s": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.thr_unit": {
+  "status": "assumed",
+  "note": "v1.1: 0.5. v1.2: 0.65 after calibration (fault injection): 0.5 adds +3 pts warn for -0.1 pt silent failures"
+ },
+ "phase3.thr_run": {
+  "status": "assumed",
+  "note": "Run escalated at or above this risk"
+ },
+ "phase3.topk.frac": {
+  "status": "assumed",
+  "note": "Also flag this fraction of riskiest units in big runs"
+ },
+ "phase3.topk.min_units": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.topk.escalate": {
+  "status": "decision",
+  "note": "Strong review of flagged units in big runs"
+ },
+ "phase3.risk_weights.difficulty": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.risk_weights.single_candidate_passed": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.risk_weights.differential_disagreement": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.risk_weights.per_repair": {
+  "status": "assumed",
+  "note": "Capped at 3 repairs"
+ },
+ "phase3.risk_weights.tests_disputed": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.risk_weights.plan_dispute": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.risk_weights.novel": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.risk_weights.trusted_discount": {
+  "status": "decision",
+  "note": "No discount: it hid failures in Claude-authored runs"
+ },
+ "phase3.risk_weights.test_strength": {
+  "status": "assumed",
+  "note": "Set > 0 after the pilot proves mutation score predicts bugs"
+ },
+ "phase3.fresh_eyes.enabled": {
+  "status": "decision",
+  "note": "Optional layer 725 for novel/large runs"
+ },
+ "phase3.fresh_eyes.min_risk": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.repair_budget": {
+  "status": "assumed",
+  "note": "Targeted repairs allowed in phase 3 per run"
+ },
+ "phase3.clean_room_timeout_s": {
+  "status": "assumed",
+  "note": ""
+ },
+ "phase3.escalation.mode": {
+  "status": "decision",
+  "note": "Claude is outside the loop: packet pasted by the user (api mode optional)"
+ },
+ "budgets.normal.max_llm_calls": {
+  "status": "assumed",
+  "note": "Typical simple run needs about 21"
+ },
+ "budgets.large.max_llm_calls": {
+  "status": "assumed",
+  "note": "Typical 8-unit run needs about 46"
+ },
+ "budgets.project.max_llm_calls": {
+  "status": "assumed",
+  "note": "Typical 15-file project needs about 82"
+ },
+ "budgets.max_wall_s": {
+  "status": "assumed",
+  "note": ""
+ },
+ "budgets.max_claude_calls": {
+  "status": "decision",
+  "note": ""
+ },
+ "ame.reserve_fraction_p0": {
+  "status": "assumed",
+  "note": "Capacity reserved for repair and release-gate calls"
+ },
+ "ame.breaker.failures": {
+  "status": "measured",
+  "note": "Pilot 2026-10: a failing free endpoint answers after ~30 s, so 5 failures never fit in 60 s and the breaker never opened (76 failures on one endpoint). 3 within 300 s opens it."
+ },
+ "ame.breaker.window_s": {
+  "status": "measured",
+  "note": "Pilot 2026-10: a failing free endpoint answers after ~30 s, so 5 failures never fit in 60 s and the breaker never opened (76 failures on one endpoint). 3 within 300 s opens it."
+ },
+ "ame.breaker.open_s": {
+  "status": "assumed",
+  "note": ""
+ },
+ "ame.canary_interval_h": {
+  "status": "assumed",
+  "note": ""
+ },
+ "ame.ewma_alpha": {
+  "status": "assumed",
+  "note": ""
+ },
+ "ame.lease_ttl_s": {
+  "status": "assumed",
+  "note": ""
+ },
+ "workers.concurrency": {
+  "status": "assumed",
+  "note": "Start at 1 on 8 GB RAM; raise to 2 only if hardware benchmark B4 passes"
+ },
+ "workers.limits.cpu_cores": {
+  "status": "assumed",
+  "note": ""
+ },
+ "workers.limits.memory_mb": {
+  "status": "assumed",
+  "note": ""
+ },
+ "workers.limits.wall_s": {
+  "status": "assumed",
+  "note": ""
+ },
+ "workers.limits.pids": {
+  "status": "assumed",
+  "note": ""
+ },
+ "workers.limits.disk_mb": {
+  "status": "assumed",
+  "note": ""
+ },
+ "workers.warm_pool": {
+  "status": "decision",
+  "note": ""
+ },
+ "pilot.audit_initial_tasks": {
+  "status": "decision",
+  "note": "Review every output for the first N tasks"
+ },
+ "pilot.audit_initial_fraction": {
+  "status": "decision",
+  "note": ""
+ },
+ "pilot.audit_steady_fraction": {
+  "status": "assumed",
+  "note": ""
+ },
+ "ame.probation.traffic_cap_fraction": {
+  "status": "assumed",
+  "note": "Share of traffic a new provider/model may receive while on probation"
+ },
+ "ame.probation.promote_after_successes": {
+  "status": "assumed",
+  "note": "Gate-verified successes before promotion to active"
+ },
+ "ame.probation.min_canary_pass_rate": {
+  "status": "assumed",
+  "note": "Canary pass rate needed to leave probation"
+ },
+ "ame.probation.default_rpm_unknown": {
+  "status": "assumed",
+  "note": "Conservative rpm until limits are known"
+ },
+ "ame.egress.health_interval_s": {
+  "status": "assumed",
+  "note": "Egress profile health probe interval"
+ },
+ "phase2.tests.flaky_reruns": {
+  "status": "decision",
+  "note": "CR-007: reproduce a failing test k times; inconsistent results are quarantined. 3 chosen; reruns are cheap (only failing cases)"
+ },
+ "phase2.tests.quarantine_unresolved": {
+  "status": "assumed",
+  "note": "CR-011: unresolved LLM-written test is dropped and the unit flagged instead of blocked. Effect measured in reports/FAULT_INJECTION.md; re-measure in pilot"
+ },
+ "phase2.tests.golden_authoritative": {
+  "status": "decision",
+  "note": "CR-012: user examples/fixtures are never arbitrated by an LLM; conflicts escalate only after the repair ladder"
+ },
+ "phase2.tests.fallback_best_golden": {
+  "status": "assumed",
+  "note": "CR-012: deliver best golden-passing candidate flagged instead of blocking. Removes false blocks (11% -> 0% in fault injection); re-measure in pilot"
+ },
+ "phase2.differential.tie_break": {
+  "status": "decision",
+  "note": "CR-008: never 'shortest code' (length bias); lint warnings, then measured family rank"
+ },
+ "phase2.differential.split_search.max_inputs": {
+  "status": "assumed",
+  "note": "CR-053: size of the uniform sample the directed search sweeps; every passing candidate runs on it. 0 turns the search off. Measured on quote_order and delivery_fee only"
+ },
+ "phase2.differential.split_search.max_found": {
+  "status": "assumed",
+  "note": "CR-053: at most this many splitting inputs join diff_inputs"
+ },
+ "phase2.differential.split_search.deadline_s": {
+  "status": "assumed",
+  "note": "CR-053: wall-clock cap of the search per unit (the clock is looked at before every sandbox job)"
+ },
+ "phase2.differential.split_search.seed": {
+  "status": "decision",
+  "note": "CR-053: fixed seed (mixed with the unit id) so the same unit gives the same search"
+ },
+ "phase2.differential.agreed_requires_distinct_families": {
+  "status": "decision",
+  "note": "CR-008: same-family agreement is weak evidence"
+ },
+ "phase3.flagging.single_pass": {
+  "status": "assumed",
+  "note": "Calibrated off: +10 pts warn load for -0.6 pt silent failures (fault injection). Enable for high-stakes runs"
+ },
+ "phase3.flagging.diff_disagreement": {
+  "status": "assumed",
+  "note": "Lift 3.2x; kept on"
+ },
+ "phase3.flagging.repaired_min": {
+  "status": "assumed",
+  "note": "0=off. Lift 2.8x but +11 pts warn load; marginal once other flags are on"
+ },
+ "phase3.flagging.flaky": {
+  "status": "decision",
+  "note": "Flaky evidence is worth a note when it is widespread (see flaky_min_fraction)"
+ },
+ "phase3.flagging.same_family_agreement": {
+  "status": "decision",
+  "note": "CR-008"
+ },
+ "phase3.flagging.tests_disputed": {
+  "status": "assumed",
+  "note": "Measured lift 0.9x (no signal about the code); off"
+ },
+ "phase3.flagging.known_failing": {
+  "status": "decision",
+  "note": "Delivered while an LLM-written test still fails: always flagged (lift 3.8x)"
+ },
+ "phase3.flagging.hard_difficulty": {
+  "status": "assumed",
+  "note": "null=off; 0.6 added +17 pts warn load for little recall"
+ },
+ "phase3.flagging.llm_only_oracle": {
+  "status": "decision",
+  "note": "v1.1 rule retained"
+ },
+ "phase3.flagging.monolithic": {
+  "status": "decision",
+  "note": "v1.1 rule retained"
+ },
+ "phase3.flagging.flaky_min_fraction": {
+  "status": "assumed",
+  "note": "Flag flaky evidence only when >= this fraction of the unit's tests were flaky. Found by sweep: flagging ANY flaky test flagged 88% of units at 5% environment noise"
+ },
+ "phase2.tests.hardcode_gate": {
+  "status": "decision",
+  "note": "CR-014: reject candidates that special-case test inputs; 0 false positives on 184 reference/mutant programs (tests/test_hardcode.py)"
+ }
+}

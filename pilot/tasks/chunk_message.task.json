@@ -1,0 +1,447 @@
+{
+ "schema_version": "1.0",
+ "id": "chunk_message",
+ "lang": "python",
+ "function": "chunk_message",
+ "params": [
+  "text",
+  "limit"
+ ],
+ "spec": "chunk_message(text, limit) splits a long message into chunks of at most limit characters, greedily, on whitespace-separated words. If limit < 1 raise ValueError. Work through text.split(): keep a current chunk (initially empty). A word longer than limit is hard-split: first flush the current chunk (if any) into the result, then emit pieces of exactly limit characters as their own chunks while the remaining part is longer than limit; the remaining part (at most limit characters) then becomes the current chunk. Otherwise, if the current chunk is empty the word becomes the current chunk; else if current + ' ' + word fits within limit append it; else flush the current chunk and start a new one with the word. At the end flush the current chunk if it is not empty. Return the list of chunks (empty or whitespace-only text gives []).",
+ "difficulty": 0.7,
+ "allowed_imports": [],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "hello world foo bar",
+    11
+   ],
+   "expected": {
+    "ok": [
+     "hello world",
+     "foo bar"
+    ]
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "a b c d e f",
+    3
+   ],
+   "expected": {
+    "ok": [
+     "a b",
+     "c d",
+     "e f"
+    ]
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "one two three",
+    100
+   ],
+   "expected": {
+    "ok": [
+     "one two three"
+    ]
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "abcdefghij",
+    4
+   ],
+   "expected": {
+    "ok": [
+     "abcd",
+     "efgh",
+     "ij"
+    ]
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "the quick brown fox jumps",
+    10
+   ],
+   "expected": {
+    "ok": [
+     "the quick",
+     "brown fox",
+     "jumps"
+    ]
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "",
+    8
+   ]
+  },
+  {
+   "args": [
+    "ee b iebaf fahacj fjiijjg",
+    11
+   ]
+  },
+  {
+   "args": [
+    "e ihjajf gfhja eg hgbicdc aijeccdif adabd fffjjgaij",
+    2
+   ]
+  },
+  {
+   "args": [
+    "ad h jhghge ahbedc fecddj fe gdcc dhdjhfc",
+    5
+   ]
+  },
+  {
+   "args": [
+    "adcc afghcf icbahfd agjejjac ecffd",
+    4
+   ]
+  },
+  {
+   "args": [
+    "eajhcgbga acadbfbe cfa dfieajde",
+    10
+   ]
+  },
+  {
+   "args": [
+    "c jad abh deibjba",
+    2
+   ]
+  },
+  {
+   "args": [
+    "cgacdc bbgh fcjbeagga bhggjfi cbffdcga cgfb cacj",
+    12
+   ]
+  },
+  {
+   "args": [
+    "fibgcice a fihgdffg bacabch egedid beaaehdh ii fib",
+    0
+   ]
+  },
+  {
+   "args": [
+    "ehgdhhci fhcahe jegjg",
+    12
+   ]
+  },
+  {
+   "args": [
+    "jidhef ebhjfjg fijigbehj",
+    4
+   ]
+  },
+  {
+   "args": [
+    "gehdfhje ffehdeab hijgighb jeabhjjf dhdgibdb bh",
+    8
+   ]
+  },
+  {
+   "args": [
+    "ibchijci aahcigjd f ib agbji gb hee hbfd",
+    9
+   ]
+  },
+  {
+   "args": [
+    "ag agb ddgi",
+    10
+   ]
+  },
+  {
+   "args": [
+    "eg big jbbjbe hd gig big bjaj",
+    2
+   ]
+  },
+  {
+   "args": [
+    "ciffjiai cd cfiag",
+    8
+   ]
+  },
+  {
+   "args": [
+    "gibafdbfj ggab bhcda igiaaaab bdeghdfe",
+    6
+   ]
+  },
+  {
+   "args": [
+    "cfacdidhe gghi aicecfbhd eecj igi cgiiaj edfgbfi",
+    9
+   ]
+  },
+  {
+   "args": [
+    "ji iae efeibe icjbhjgc",
+    7
+   ]
+  },
+  {
+   "args": [
+    "",
+    2
+   ]
+  },
+  {
+   "args": [
+    "bd ef ccchhf",
+    3
+   ]
+  },
+  {
+   "args": [
+    "ghda eiig hf",
+    0
+   ]
+  },
+  {
+   "args": [
+    "hddiceh eaj gfjahe bfebj cgcchbjja eejacf dj",
+    11
+   ]
+  },
+  {
+   "args": [
+    "ifbe",
+    12
+   ]
+  },
+  {
+   "args": [
+    "dicecf edj iffhhf",
+    5
+   ]
+  },
+  {
+   "args": [
+    "d",
+    10
+   ]
+  },
+  {
+   "args": [
+    "aj i jefgcd eecgddi bihj fgjj ca",
+    2
+   ]
+  },
+  {
+   "args": [
+    "hjh dejejf gddgdd cecjjb dbfbeh gfbii aehhgcg",
+    10
+   ]
+  },
+  {
+   "args": [
+    "dc jhhhhi fb b",
+    2
+   ]
+  },
+  {
+   "args": [
+    "jgaggdf hch egicihh fcdfg cjdajca ddbi cddcagd cjhccjdii",
+    5
+   ]
+  },
+  {
+   "args": [
+    "had fgf fcbdhfghh dgbfadfia ce",
+    6
+   ]
+  },
+  {
+   "args": [
+    "hgjegihab hbghcef",
+    10
+   ]
+  },
+  {
+   "args": [
+    "dhfbcdbc jdcifgjba iih echicc feb ffjgjdba geahbcdha",
+    6
+   ]
+  },
+  {
+   "args": [
+    "hjibjgcg igcghj abbidad bdjbiehgc jeacaebf ajd",
+    0
+   ]
+  },
+  {
+   "args": [
+    "dhgigd iihdd gfchcd ifhhh fhjfcicij bdhdhd ibgbe",
+    0
+   ]
+  },
+  {
+   "args": [
+    "bbc fa iiid ibjhbh g igij",
+    0
+   ]
+  },
+  {
+   "args": [
+    "gfdbdbb fdgjdgf h j gfdhgjhd",
+    0
+   ]
+  },
+  {
+   "args": [
+    "",
+    3
+   ]
+  },
+  {
+   "args": [
+    "dhfh eggc c gae fadjbjagi bhjfaib",
+    5
+   ]
+  },
+  {
+   "args": [
+    "cfjhigg dafdg feeidgbci fgehgb gbhj dhbeaj edgff",
+    6
+   ]
+  },
+  {
+   "args": [
+    "hhjbhabi diecda ai",
+    11
+   ]
+  },
+  {
+   "args": [
+    "addagih ifcdcdd giahd",
+    3
+   ]
+  },
+  {
+   "args": [
+    "jgfccbh jd dcffjeaah d hjeb eicbd f",
+    4
+   ]
+  },
+  {
+   "args": [
+    "g ii",
+    8
+   ]
+  },
+  {
+   "args": [
+    "hde h d bcecjf fhff",
+    1
+   ]
+  },
+  {
+   "args": [
+    "hb i gb gcjf fgbjiciej cgghgbhai bache hgbaed",
+    4
+   ]
+  },
+  {
+   "args": [
+    "jhdigia jejfagj daahga eihif",
+    1
+   ]
+  },
+  {
+   "args": [
+    "hidideidf fcjcbhb chiicb ifdhhf f eedcghgc ccec",
+    6
+   ]
+  },
+  {
+   "args": [
+    "b ciadcdccb hbdj",
+    6
+   ]
+  },
+  {
+   "args": [
+    "j hbga gbcfjhf achheg jhiad",
+    2
+   ]
+  },
+  {
+   "args": [
+    "gbffageaa egdafbg dcadeicj",
+    5
+   ]
+  },
+  {
+   "args": [
+    "aah gcf ebfdcg fdc f dbjdeegec bbeeiai",
+    10
+   ]
+  },
+  {
+   "args": [
+    "ejf ieedcedb a h edc d",
+    4
+   ]
+  },
+  {
+   "args": [
+    "jdf",
+    7
+   ]
+  },
+  {
+   "args": [
+    "e i djei c fcabfi ajdgihbh",
+    5
+   ]
+  },
+  {
+   "args": [
+    "gfebbja ddebjd bj bddgfhae cieajcjdj bfghedg diheaajh dad",
+    0
+   ]
+  },
+  {
+   "args": [
+    "ediadhfa fjcgfdcid ejaciagh jbjabjee b ecgdc",
+    0
+   ]
+  },
+  {
+   "args": [
+    "gfcffe hdgba",
+    1
+   ]
+  },
+  {
+   "args": [
+    "gfejjg aggi biadc aaejhbga cdgeiegb djecfd",
+    6
+   ]
+  },
+  {
+   "args": [
+    "jfeh ghacgegdj jbhi",
+    11
+   ]
+  }
+ ]
+}

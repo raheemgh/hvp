@@ -1,0 +1,1663 @@
+{
+ "schema_version": "1.0",
+ "id": "refund_quote",
+ "lang": "python",
+ "function": "refund_quote",
+ "params": [
+  "lines",
+  "prices",
+  "coupon",
+  "distance_km",
+  "hour",
+  "is_member",
+  "returned",
+  "delivered"
+ ],
+ "spec": "refund_quote(lines, prices, coupon, distance_km, hour, is_member, returned, delivered) computes what to refund when part (or all) of a priced order is returned. lines, prices and coupon follow the cart rules (vat_percent is 15); distance_km, hour and is_member the delivery rules; returned is a list of [name, qty] (str, int >= 1); delivered is a bool.\nAll money values are ints in minor units. Everywhere an int is expected a bool is NOT accepted. Argument errors raise ValueError (never another exception type); business problems are returned as described below. The rules of the functions this one is built from are given verbatim after the steps; the NEW RULES below are in addition to them and win wherever they overlap.\n\nArgument errors (ValueError), checked before anything else: delivered is not a bool; returned is not a list; the cart (lines, prices, coupon) is invalid by the cart rules (a bad coupon is an error HERE, not a returned problem); distance_km, hour or is_member invalid by the delivery rules (a distance over 10 km too); an entry of returned is not a list [str, int >= 1]; an entry returns more of a name than the lines hold (counting what the earlier entries of returned already took, and counting a name that appears on several lines once, summed).\n\nSteps, in this exact order:\n1. The ORIGINAL order is priced by the cart rules: orig_total and orig_vat. Its delivery fee fee0 is the delivery rules applied with subtotal = orig_total (and the given distance_km, hour, is_member).\n2. The REMAINING lines are what is left after subtracting returned (a name with 0 left disappears). NEW RULE A: when something is left, it is priced AGAIN with the SAME coupon (the coupon is re-evaluated on the remaining cart: a BOGO of an item that is no longer there, for instance, gives no discount): rem_total and rem_vat; rem_fee is the delivery rules applied with subtotal = rem_total. When nothing is left, rem_total = rem_vat = rem_fee = 0.\n3. goods_refund = orig_total - rem_total; vat_refund = orig_vat - rem_vat.\n4. NEW RULE B (delivery): when delivered is True, delivery_refund = 0. Otherwise delivery_refund = fee0 - rem_fee. It is NEGATIVE when the remaining cart no longer reaches a free-delivery threshold: the customer then owes the difference.\n5. NEW RULE C (points): points_clawback = P(orig_total) - P(rem_total), where P(x) is the first element of loyalty_points for ONE order of amount x counted on its own day (orders [[0, x]], today 0).\nrefund_total = goods_refund + delivery_refund.\nReturn {\"goods_refund\": ..., \"vat_refund\": ..., \"delivery_refund\": ..., \"refund_total\": ..., \"points_clawback\": ...}.\n\nRules of the cart (verbatim):\nCart pricing: money is an int number of minor units (e.g. halalas). lines is a list of [name, qty] pairs; prices maps an item name to its unit price (int >= 0) and every price already INCLUDES VAT; coupon is None or a string; vat_percent is an int >= 0. Raise ValueError if vat_percent is not an int >= 0, if a qty is not an int >= 1, if a name is not a key of prices, or if lines is empty (a bool never counts as an int). Lines with the same name are merged by adding their quantities before anything else. subtotal = sum(price * merged qty). Coupon (strip surrounding whitespace first; the keyword part is case-insensitive): 'PCT<n>' with n written as 1 to 3 digits and 1 <= n <= 100 gives discount = subtotal * n // 100 (rounded down); 'OFF<m>' (m digits) gives discount = min(m, subtotal); 'BOGO:<item>' (the text after the colon is the item name, compared case-sensitively and not stripped further; it must be a key of prices, otherwise ValueError) makes every second unit of that item free: discount = (merged qty of that item // 2) * its price, and 0 if the item is not in the cart. Any other coupon string, or n outside 1..100, raises ValueError. total = subtotal - discount. The VAT contained in total is total * vat_percent / (100 + vat_percent) rounded to the nearest integer, exact halves rounding UP. Result: a dict with the keys 'subtotal', 'discount', 'total', 'vat' and 'net', where net = total - vat.\n\nRules of delivery (verbatim):\nDelivery fee: distance_km is an int or float >= 0 (not a bool, not NaN); subtotal is an int >= 0 in minor units; hour is an int 0..23; is_member is a bool; anything else raises ValueError (a bool is never accepted where an int is expected). Base fee by distance: up to and including 2 km -> 500; up to and including 5 km -> 800; up to and including 10 km -> 1500; more than 10 km -> ValueError. Surge hours are the hours 12, 13, 19, 20 and 21: during surge the fee is multiplied by 1.2 and then rounded UP to the next multiple of 50 (an exact multiple stays as it is). Members: the fee is then capped at 700. Free delivery: when subtotal is at least 10000, or at least 15000 during surge hours, the fee is 0. Apply the steps in this order: base, surge, member cap, free delivery. The result is an int.\n\nRules of loyalty_points (verbatim):\nloyalty_points(orders, today) computes a customer's loyalty points. orders is a list of [day, amount] pairs where day is an int day number and amount an int >= 0 in minor units; today is an int day number (anything else is a ValueError). Only orders from the last 90 days count: those with 0 <= today - day <= 89 (orders in the future or older are ignored; they are still validated). Every counted order earns amount // 100 points, plus a bonus of 50 points when its amount is at least 20000. Let n be the number of counted orders. The tier is 'bronze' when n <= 3, 'silver' when n is 4 to 9, and 'gold' when n >= 10; the tier multiplies the sum of the points by 1, 1.5 and 2 respectively, rounded down to an int. Return [points, tier].",
+ "difficulty": 0.9,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    [
+     [
+      "burger",
+      3
+     ],
+     [
+      "cola",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    3,
+    15,
+    false,
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    false
+   ],
+   "expected": {
+    "ok": {
+     "goods_refund": 4500,
+     "vat_refund": 587,
+     "delivery_refund": 0,
+     "refund_total": 4500,
+     "points_clawback": 45
+    }
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    [
+     [
+      "burger",
+      3
+     ],
+     [
+      "cola",
+      2
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:burger",
+    3,
+    15,
+    false,
+    [
+     [
+      "burger",
+      3
+     ]
+    ],
+    false
+   ],
+   "expected": {
+    "ok": {
+     "goods_refund": 5000,
+     "vat_refund": 653,
+     "delivery_refund": 0,
+     "refund_total": 5000,
+     "points_clawback": 50
+    }
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    3,
+    10,
+    false,
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    false
+   ],
+   "expected": {
+    "ok": {
+     "goods_refund": 2500,
+     "vat_refund": 326,
+     "delivery_refund": -800,
+     "refund_total": 1700,
+     "points_clawback": 25
+    }
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    3,
+    10,
+    true,
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    true
+   ],
+   "expected": {
+    "ok": {
+     "goods_refund": 2500,
+     "vat_refund": 326,
+     "delivery_refund": 0,
+     "refund_total": 2500,
+     "points_clawback": 25
+    }
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    3,
+    10,
+    false,
+    [
+     [
+      "burger",
+      4
+     ]
+    ],
+    false
+   ],
+   "expected": {
+    "ok": {
+     "goods_refund": 10000,
+     "vat_refund": 1304,
+     "delivery_refund": 0,
+     "refund_total": 10000,
+     "points_clawback": 100
+    }
+   }
+  },
+  {
+   "id": "g6",
+   "args": [
+    [
+     [
+      "burger",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    3,
+    10,
+    false,
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    true
+   ],
+   "expected": {
+    "ok": {
+     "goods_refund": 5000,
+     "vat_refund": 652,
+     "delivery_refund": 0,
+     "refund_total": 5000,
+     "points_clawback": 100
+    }
+   }
+  },
+  {
+   "id": "g7",
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    3,
+    10,
+    false,
+    [
+     [
+      "burger",
+      2
+     ]
+    ],
+    false
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    0,
+    3,
+    false,
+    [
+     [
+      "wrap",
+      3
+     ],
+     [
+      "burger",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    4.99,
+    3,
+    false,
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "burger",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    9,
+    15,
+    true,
+    [
+     [
+      "burger",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    10,
+    20,
+    true,
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "cola",
+      2
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      2
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF2000",
+    4,
+    10,
+    false,
+    [
+     [
+      "salad",
+      1
+     ],
+     [
+      "fries",
+      1
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      1
+     ],
+     [
+      "burger",
+      3
+     ],
+     [
+      "burger",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    2,
+    10,
+    false,
+    [
+     [
+      "burger",
+      10
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF500",
+    3,
+    10,
+    true,
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "burger",
+      9
+     ],
+     [
+      "fries",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    2,
+    3,
+    false,
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    5.5,
+    20,
+    false,
+    [
+     [
+      "cola",
+      2
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      5
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    10,
+    10,
+    false,
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    0,
+    12,
+    false,
+    [
+     [
+      "fries",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      5
+     ],
+     [
+      "salad",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF2000",
+    9,
+    12,
+    true,
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "fries",
+      3
+     ],
+     [
+      "salad",
+      2
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      8
+     ],
+     [
+      "fries",
+      4
+     ],
+     [
+      "cola",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:burger",
+    1.5,
+    12,
+    false,
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      9
+     ],
+     [
+      "wrap",
+      3
+     ],
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF2000",
+    3,
+    12,
+    false,
+    [
+     [
+      "wrap",
+      7
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      4
+     ],
+     [
+      "wrap",
+      3
+     ],
+     [
+      "burger",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    1.5,
+    3,
+    true,
+    [
+     [
+      "wrap",
+      3
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      4
+     ],
+     [
+      "salad",
+      1
+     ],
+     [
+      "salad",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    10,
+    10,
+    true,
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      2
+     ],
+     [
+      "cola",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    4,
+    10,
+    false,
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "cola",
+      3
+     ],
+     [
+      "cola",
+      4
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      5
+     ],
+     [
+      "fries",
+      8
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    4,
+    20,
+    false,
+    [
+     [
+      "wrap",
+      2
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:fries",
+    2,
+    15,
+    true,
+    [
+     [
+      "fries",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      1
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    1.5,
+    12,
+    false,
+    [
+     [
+      "salad",
+      1
+     ],
+     [
+      "wrap",
+      1
+     ],
+     [
+      "wrap",
+      3
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      2
+     ],
+     [
+      "fries",
+      3
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    0,
+    15,
+    true,
+    [
+     [
+      "fries",
+      1
+     ],
+     [
+      "fries",
+      3
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "salad",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    9,
+    10,
+    true,
+    [
+     [
+      "salad",
+      4
+     ],
+     [
+      "wrap",
+      2
+     ],
+     [
+      "salad",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    5.5,
+    20,
+    false,
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ],
+     [
+      "cola",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF2000",
+    3,
+    15,
+    true,
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      3
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:fries",
+    3,
+    12,
+    true,
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "wrap",
+      1
+     ],
+     [
+      "burger",
+      2
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      8
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:burger",
+    1.5,
+    15,
+    false,
+    [
+     [
+      "wrap",
+      5
+     ],
+     [
+      "wrap",
+      1
+     ],
+     [
+      "wrap",
+      2
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "cola",
+      2
+     ],
+     [
+      "fries",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    0,
+    10,
+    true,
+    [
+     [
+      "cola",
+      1
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      8
+     ],
+     [
+      "burger",
+      2
+     ],
+     [
+      "fries",
+      8
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:cola",
+    4,
+    12,
+    false,
+    [
+     [
+      "burger",
+      1
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      9
+     ],
+     [
+      "cola",
+      1
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    1.5,
+    12,
+    false,
+    [
+     [
+      "cola",
+      1
+     ],
+     [
+      "wrap",
+      4
+     ],
+     [
+      "wrap",
+      1
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      4
+     ],
+     [
+      "wrap",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "BOGO:cola",
+    4,
+    20,
+    false,
+    [
+     [
+      "fries",
+      3
+     ],
+     [
+      "wrap",
+      1
+     ],
+     [
+      "fries",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ],
+     [
+      "fries",
+      4
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF500",
+    3,
+    10,
+    false,
+    [
+     [
+      "burger",
+      2
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      8
+     ],
+     [
+      "cola",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    4,
+    3,
+    true,
+    [
+     [
+      "cola",
+      4
+     ],
+     [
+      "fries",
+      7
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      3
+     ],
+     [
+      "fries",
+      9
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    2,
+    12,
+    false,
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      4
+     ],
+     [
+      "burger",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF500",
+    9,
+    10,
+    true,
+    [
+     [
+      "burger",
+      1
+     ],
+     [
+      "burger",
+      2
+     ]
+    ],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "fries",
+      5
+     ],
+     [
+      "fries",
+      5
+     ],
+     [
+      "cola",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    10,
+    15,
+    false,
+    [
+     [
+      "cola",
+      2
+     ],
+     [
+      "fries",
+      5
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "fries",
+      8
+     ],
+     [
+      "wrap",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    3,
+    10,
+    false,
+    [],
+    false
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      2
+     ],
+     [
+      "cola",
+      1
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "OFF2000",
+    10,
+    15,
+    true,
+    [],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "fries",
+      4
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "pct25",
+    2,
+    12,
+    true,
+    [
+     [
+      "wrap",
+      1
+     ],
+     [
+      "fries",
+      1
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "salad",
+      2
+     ],
+     [
+      "wrap",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    "PCT10",
+    1.5,
+    12,
+    true,
+    [
+     [
+      "wrap",
+      4
+     ],
+     [
+      "salad",
+      2
+     ]
+    ],
+    true
+   ]
+  },
+  {
+   "args": [
+    [
+     [
+      "burger",
+      5
+     ]
+    ],
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "wrap": 1800,
+     "salad": 1250
+    },
+    null,
+    2,
+    12,
+    true,
+    [],
+    false
+   ]
+  }
+ ]
+}

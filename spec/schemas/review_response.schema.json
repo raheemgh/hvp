@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review_response.schema.json",
+  "title": "ReviewResponse",
+  "description": "Strict JSON the reviewer (Claude) returns so the pipeline can act without free-text parsing.",
+  "type": "object",
+  "properties": {
+    "packet_id": {
+      "type": "string"
+    },
+    "overall": {
+      "enum": [
+        "ship",
+        "ship_warn",
+        "block",
+        "needs_input"
+      ]
+    },
+    "unit_verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unit_id": {
+            "$ref": "common.schema.json#/$defs/unit_id"
+          },
+          "verdict": {
+            "enum": [
+              "ok",
+              "fix",
+              "reject"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "patch_unified_diff": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "verdict"
+        ]
+      }
+    },
+    "oracle_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unit_id": {
+            "$ref": "common.schema.json#/$defs/unit_id"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "correct_expectation": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "explanation"
+        ]
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "answer"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1500
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "packet_id",
+    "overall",
+    "unit_verdicts"
+  ]
+}

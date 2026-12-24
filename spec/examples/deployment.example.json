@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "admin": {
+    "os": "windows",
+    "data_dir": "C:/hvp-data",
+    "vault": "os_keyring"
+  },
+  "worker": {
+    "backend": "wsl2_podman",
+    "distro": "hvp-sandbox",
+    "transport": "stdio_pipe",
+    "concurrency": 1,
+    "memory_mb": 3072,
+    "processors": 4,
+    "wsl": {
+      "automount": false,
+      "interop": false,
+      "append_windows_path": false,
+      "networking": "nat_firewalled"
+    }
+  },
+  "egress": {
+    "default_profile": "phone_vpn",
+    "profiles": [
+      {
+        "name": "phone_vpn",
+        "kind": "http_proxy",
+        "url": "http://192.168.1.50:8899",
+        "auth_ref": "vault:phone-proxy",
+        "allow_hosts": [
+          "api.example-a.test"
+        ],
+        "fail_closed": true,
+        "health_check": true
+      },
+      {
+        "name": "direct",
+        "kind": "direct",
+        "fail_closed": false,
+        "health_check": false
+      }
+    ]
+  },
+  "ui": {
+    "bind": "192.168.1.20",
+    "port": 8765,
+    "allowed_cidrs": [
+      "192.168.1.50/32"
+    ],
+    "token_ref": "vault:ui-token",
+    "tls": "self_signed",
+    "pwa": true
+  },
+  "adapters": {
+    "telegram": {
+      "enabled": false,
+      "egress_profile": "phone_vpn"
+    }
+  }
+}

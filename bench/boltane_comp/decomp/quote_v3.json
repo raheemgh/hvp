@@ -1,0 +1,44 @@
+{
+ "composite": "quote_v3",
+ "subs": [
+  {
+   "name": "normalize_digits",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/normalize_digits.task.json",
+   "hidden": "../boltane_orders/hidden/normalize_digits.hidden.json"
+  },
+  {
+   "name": "parse_item_line",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/parse_item_line.task.json",
+   "hidden": "../boltane_orders/hidden/parse_item_line.hidden.json"
+  },
+  {
+   "name": "price_cart",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/price_cart.task.json",
+   "hidden": "../boltane_orders/hidden/price_cart.hidden.json"
+  },
+  {
+   "name": "delivery_fee_m",
+   "pack": "boltane_comp",
+   "task": "decomp/subs/delivery_fee_m.task.json",
+   "hidden": "decomp/subs/delivery_fee_m.hidden.json"
+  },
+  {
+   "name": "loyalty_points",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/loyalty_points.task.json",
+   "hidden": "../boltane_orders/hidden/loyalty_points.hidden.json"
+  }
+ ],
+ "glue": {
+  "id": "quote_v3__glue",
+  "task": "decomp/quote_v3.glue.task.json",
+  "hidden": "hidden/quote_v3.hidden.json"
+ },
+ "given_block": {
+  "begin": "# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---",
+  "end": "# --- END GIVEN HELPERS ---"
+ }
+}

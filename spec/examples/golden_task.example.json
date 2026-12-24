@@ -1,0 +1,17 @@
+{
+  "id": "G001",
+  "title": "Orders endpoint with JWT and pagination",
+  "pattern": "new_endpoint",
+  "request_text": "write a FastAPI endpoint /orders that returns orders from Supabase with pagination 20 and JWT auth",
+  "entry": "raw",
+  "expected_outcome": "proceed",
+  "hidden_tests_ref": "heldout/G001/test_orders.py",
+  "fixtures": [
+    "fixtures/G001/request_1.json"
+  ],
+  "tags": [
+    "real_payloads"
+  ],
+  "difficulty": "medium",
+  "notes": "Held-out tests are not visible to the pipeline."
+}

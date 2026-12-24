@@ -1,0 +1,32 @@
+{
+  "job_id": "job_00000001",
+  "status": "ok",
+  "exit_code": 0,
+  "started_at": "2026-10-05T09:00:00Z",
+  "finished_at": "2026-10-05T09:00:07Z",
+  "wall_s": 6.8,
+  "cpu_s": 5.9,
+  "peak_mem_mb": 210.0,
+  "stdout_tail": "12 passed",
+  "stderr_tail": "",
+  "tests": {
+    "passed": 12,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "failures": []
+  },
+  "coverage": {
+    "line": 0.91,
+    "branch": 0.84
+  },
+  "artifacts": [
+    {
+      "path": "report/junit.xml",
+      "sha256": "018bb207e5cea3036e36872e61a3a9d432d23b4a199661e7494f0f0607e57951",
+      "bytes": 2048
+    }
+  ],
+  "network_attempts": 0,
+  "policy_violations": []
+}

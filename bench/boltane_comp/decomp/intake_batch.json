@@ -1,0 +1,38 @@
+{
+ "composite": "intake_batch",
+ "subs": [
+  {
+   "name": "dedupe_events",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/dedupe_events.task.json",
+   "hidden": "../boltane_orders/hidden/dedupe_events.hidden.json"
+  },
+  {
+   "name": "normalize_digits",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/normalize_digits.task.json",
+   "hidden": "../boltane_orders/hidden/normalize_digits.hidden.json"
+  },
+  {
+   "name": "parse_item_line",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/parse_item_line.task.json",
+   "hidden": "../boltane_orders/hidden/parse_item_line.hidden.json"
+  },
+  {
+   "name": "price_cart",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/price_cart.task.json",
+   "hidden": "../boltane_orders/hidden/price_cart.hidden.json"
+  }
+ ],
+ "glue": {
+  "id": "intake_batch__glue",
+  "task": "decomp/intake_batch.glue.task.json",
+  "hidden": "hidden/intake_batch.hidden.json"
+ },
+ "given_block": {
+  "begin": "# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---",
+  "end": "# --- END GIVEN HELPERS ---"
+ }
+}

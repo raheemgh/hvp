@@ -1,0 +1,1085 @@
+{
+ "schema_version": "1.0",
+ "id": "quote_order",
+ "lang": "python",
+ "function": "quote_order",
+ "params": [
+  "text",
+  "menu",
+  "coupon",
+  "distance_km",
+  "hour",
+  "is_member"
+ ],
+ "spec": "quote_order(text, menu, coupon, distance_km, hour, is_member) turns a customer's WhatsApp message into a price quote for a restaurant. Money is an int number of minor units. menu maps a lower-case item name to its unit price (an int >= 0, VAT included). The VAT rate is fixed at 15 percent. Argument errors: raise ValueError if text is not a str, menu is not a dict, or distance_km, hour or is_member are invalid as described in the delivery rules below (a negative or NaN distance, an hour outside 0..23, is_member not a bool, a bool where a number is expected). Otherwise the function NEVER raises: problems with the order are returned as a dict with 'ok': False. Steps, in this exact order. (1) Split text into lines on '\\n' after deleting every '\\r'; lines are numbered from 1; blank lines (only whitespace) are skipped but still count in the numbering. (2) Go through the non-blank lines from top to bottom: parse the line with the line rules below; if that raises, return {'ok': False, 'error': 'bad_line', 'line': <its number>}; then look the item name up in menu and if it is missing return {'ok': False, 'error': 'unknown_item', 'item': <the name>}. The first problem found ends the function. (3) If there was no non-blank line return {'ok': False, 'error': 'empty'}. (4) Price the cart with the cart rules below, using the parsed [name, qty] pairs, menu as prices, coupon and vat_percent 15; if the cart rules raise ValueError (an invalid coupon, or a BOGO item that is not on the menu) return {'ok': False, 'error': 'bad_coupon'}. (5) If distance_km is greater than 10 return {'ok': False, 'error': 'out_of_range'}. (6) The delivery fee comes from the delivery rules, using distance_km, the cart TOTAL after discount (VAT included) as the subtotal, hour and is_member; delivery gets no coupon discount and carries no VAT. On success return {'ok': True, 'items': [[name, qty, line_total], ...], 'subtotal': ..., 'discount': ..., 'vat': ..., 'delivery': <fee>, 'total_due': <total after discount + fee>} where items has one entry per distinct item name with the quantities merged, sorted by name in ascending code point order, line_total = menu[name] * qty; subtotal, discount and vat come from the cart rules (vat is the VAT contained in the total after discount; delivery is not part of it). Parsing one order line: first replace Arabic-Indic digits (U+0660..U+0669) and Extended Arabic-Indic digits (U+06F0..U+06F9) by the ASCII digits of the same value anywhere in the line. Split the line into tokens on whitespace (str.split()). A 'quantity token' is a token that is entirely one of: digits only ('3'), digits followed by one marker ('3x', '3X', '3×'), or one marker followed by digits ('x3', 'X3', '×3'); the markers are the characters x, X and ×. Examine the FIRST token: if it is a quantity token, its number is the quantity and the remaining tokens are the rest; otherwise examine the LAST token: if it is a quantity token, its number is the quantity and the tokens before it are the rest; otherwise the quantity is 1 and all tokens are the rest. When the quantity token that was used consisted of digits only, a rest token that is exactly one marker and sits right next to it (the first rest token when the quantity token was first, the last rest token when it was last) is dropped. The item name is the rest tokens joined with single spaces, converted to lower case. ValueError for: a line that is not a str; no tokens at all; an empty rest (nothing is left for the name); a quantity outside 1..99. Cart pricing: money is an int number of minor units (e.g. halalas). lines is a list of [name, qty] pairs; prices maps an item name to its unit price (int >= 0) and every price already INCLUDES VAT; coupon is None or a string; vat_percent is an int >= 0. Raise ValueError if vat_percent is not an int >= 0, if a qty is not an int >= 1, if a name is not a key of prices, or if lines is empty (a bool never counts as an int). Lines with the same name are merged by adding their quantities before anything else. subtotal = sum(price * merged qty). Coupon (strip surrounding whitespace first; the keyword part is case-insensitive): 'PCT<n>' with n written as 1 to 3 digits and 1 <= n <= 100 gives discount = subtotal * n // 100 (rounded down); 'OFF<m>' (m digits) gives discount = min(m, subtotal); 'BOGO:<item>' (the text after the colon is the item name, compared case-sensitively and not stripped further; it must be a key of prices, otherwise ValueError) makes every second unit of that item free: discount = (merged qty of that item // 2) * its price, and 0 if the item is not in the cart. Any other coupon string, or n outside 1..100, raises ValueError. total = subtotal - discount. The VAT contained in total is total * vat_percent / (100 + vat_percent) rounded to the nearest integer, exact halves rounding UP. Result: a dict with the keys 'subtotal', 'discount', 'total', 'vat' and 'net', where net = total - vat. Delivery fee: distance_km is an int or float >= 0 (not a bool, not NaN); subtotal is an int >= 0 in minor units; hour is an int 0..23; is_member is a bool; anything else raises ValueError (a bool is never accepted where an int is expected). Base fee by distance: up to and including 2 km -> 500; up to and including 5 km -> 800; up to and including 10 km -> 1500; more than 10 km -> ValueError. Surge hours are the hours 12, 13, 19, 20 and 21: during surge the fee is multiplied by 1.2 and then rounded UP to the next multiple of 50 (an exact multiple stays as it is). Members: the fee is then capped at 700. Free delivery: when subtotal is at least 10000, or at least 15000 during surge hours, the fee is 0. Apply the steps in this order: base, surge, member cap, free delivery. The result is an int.",
+ "difficulty": 0.9,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "2 burger\ncola x1",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    3.2,
+    15,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "ok": true,
+     "items": [
+      [
+       "burger",
+       2,
+       5000
+      ],
+      [
+       "cola",
+       1,
+       500
+      ]
+     ],
+     "subtotal": 5500,
+     "discount": 0,
+     "vat": 717,
+     "delivery": 800,
+     "total_due": 6300
+    }
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "burger\n\n  zzz\nfries",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    3,
+    15,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "ok": false,
+     "error": "unknown_item",
+     "item": "zzz"
+    }
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "٢ شاورما دجاج",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT10",
+    1,
+    10,
+    true
+   ],
+   "expected": {
+    "ok": {
+     "ok": true,
+     "items": [
+      [
+       "شاورما دجاج",
+       2,
+       4400
+      ]
+     ],
+     "subtotal": 4400,
+     "discount": 440,
+     "vat": 517,
+     "delivery": 500,
+     "total_due": 4460
+    }
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    1,
+    10,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "ok": false,
+     "error": "empty"
+    }
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "3 falafel",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:falafel",
+    12,
+    10,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "ok": false,
+     "error": "out_of_range"
+    }
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "bad",
+    0,
+    19,
+    false
+   ]
+  },
+  {
+   "args": [
+    "cola 2",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    4,
+    13,
+    true
+   ]
+  },
+  {
+   "args": [
+    "0 burger\n\n2x شاورما دجاج",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT10",
+    10,
+    21,
+    true
+   ]
+  },
+  {
+   "args": [
+    "5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:cola",
+    10.5,
+    3,
+    false
+   ]
+  },
+  {
+   "args": [
+    "x\n\ncola\n\n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:cola",
+    1.5,
+    19,
+    true
+   ]
+  },
+  {
+   "args": [
+    "0 burger\r\nx\r\nx",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    5.5,
+    3,
+    true
+   ]
+  },
+  {
+   "args": [
+    "5\n   \n0 burger\n3× شاورما دجاج\n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:burger",
+    9.99,
+    10,
+    false
+   ]
+  },
+  {
+   "args": [
+    "0 burger\r\nx\r\ncola x3",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    9.99,
+    21,
+    false
+   ]
+  },
+  {
+   "args": [
+    "shawarma wrap x3\r\n2× Burger\r\ncola 2\r\n0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    2,
+    19,
+    false
+   ]
+  },
+  {
+   "args": [
+    "5\n\n\n\n\n\n1 fries",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    20,
+    14,
+    true
+   ]
+  },
+  {
+   "args": [
+    "5\r\nfalafel 2",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    5.5,
+    22,
+    false
+   ]
+  },
+  {
+   "args": [
+    "",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    0,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "cola 2",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "bad",
+    2,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "x\n   \n\nشاورما دجاج",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "bad",
+    5.5,
+    21,
+    true
+   ]
+  },
+  {
+   "args": [
+    "5\r\n0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    0,
+    13,
+    true
+   ]
+  },
+  {
+   "args": [
+    "   ",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    10.5,
+    10,
+    false
+   ]
+  },
+  {
+   "args": [
+    "0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    10,
+    14,
+    true
+   ]
+  },
+  {
+   "args": [
+    "1x burger\n   \n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "OFF1000",
+    4,
+    22,
+    false
+   ]
+  },
+  {
+   "args": [
+    "\n\n10 x cola\n\nx\n\n3× COLA",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    0,
+    10,
+    false
+   ]
+  },
+  {
+   "args": [
+    "5\n\nburger 2\n\n\n\n5\n\n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:cola",
+    10,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "5\n\n7up x3\n\n5\n\n1 fries\n\nshawarma wrap 2",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    5.5,
+    21,
+    true
+   ]
+  },
+  {
+   "args": [
+    "",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:cola",
+    4,
+    14,
+    true
+   ]
+  },
+  {
+   "args": [
+    "\n\n2 x cola\n\nx",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:burger",
+    9.99,
+    13,
+    true
+   ]
+  },
+  {
+   "args": [
+    "\n\n",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    1.5,
+    22,
+    false
+   ]
+  },
+  {
+   "args": [
+    "   \n\nx\n\n   \n\nshawarma wrap x3",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    10,
+    12,
+    true
+   ]
+  },
+  {
+   "args": [
+    "x\n\n10 شاورما دجاج\n\n3 x cola\n\n0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    2,
+    10,
+    true
+   ]
+  },
+  {
+   "args": [
+    "\n7up\n5\n",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:burger",
+    20,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "\n0 burger\n\n\n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "OFF1000",
+    0,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "pizza\r\n3x burger\r\n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    1.5,
+    10,
+    false
+   ]
+  },
+  {
+   "args": [
+    "burger 2\n5\nshawarma wrap 2\n3× Burger\n1 shawarma wrap",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "OFF1000",
+    9.99,
+    12,
+    false
+   ]
+  },
+  {
+   "args": [
+    "0 burger\r\n\r\nx\r\n1 COLA",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    10,
+    19,
+    true
+   ]
+  },
+  {
+   "args": [
+    "   \r\n3 burger\r\n2x Burger\r\n0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:cola",
+    1.5,
+    10,
+    true
+   ]
+  },
+  {
+   "args": [
+    "   \n\n5\n1x 7up\n",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "OFF1000",
+    20,
+    12,
+    true
+   ]
+  },
+  {
+   "args": [
+    "cola\n\n0 burger\n\n   \n\nx",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:burger",
+    4,
+    19,
+    false
+   ]
+  },
+  {
+   "args": [
+    "7up\r\nshawarma wrap 2\r\n",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    0,
+    21,
+    false
+   ]
+  },
+  {
+   "args": [
+    "٤ zzz\n\n5\n\n10x fries\n\n5",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    10.5,
+    14,
+    true
+   ]
+  },
+  {
+   "args": [
+    "   ",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:burger",
+    5.5,
+    21,
+    false
+   ]
+  },
+  {
+   "args": [
+    "",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    0,
+    19,
+    false
+   ]
+  },
+  {
+   "args": [
+    "شاورما دجاج",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    4,
+    21,
+    true
+   ]
+  },
+  {
+   "args": [
+    "\nx",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:burger",
+    4,
+    22,
+    false
+   ]
+  },
+  {
+   "args": [
+    "",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    2,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "fries\n10 Burger\n10 falafel",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    9.99,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "   \r\n   \r\n0 burger\r\n   \r\n7up x3",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:cola",
+    9.99,
+    21,
+    true
+   ]
+  },
+  {
+   "args": [
+    "5\n\nشاورما دجاج",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "bad",
+    10,
+    19,
+    true
+   ]
+  },
+  {
+   "args": [
+    "",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "OFF1000",
+    20,
+    21,
+    false
+   ]
+  },
+  {
+   "args": [
+    "٤× zzz\nx\n\n5\n0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "BOGO:nothing",
+    2,
+    22,
+    true
+   ]
+  },
+  {
+   "args": [
+    "3 zzz\r\n0 burger\r\n0 burger\r\n3x fries\r\n",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    2,
+    14,
+    false
+   ]
+  },
+  {
+   "args": [
+    "0 burger\nx",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    null,
+    0,
+    22,
+    false
+   ]
+  },
+  {
+   "args": [
+    "0 burger",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "PCT100",
+    0,
+    10,
+    true
+   ]
+  },
+  {
+   "args": [
+    "1× cola",
+    {
+     "burger": 2500,
+     "cola": 500,
+     "fries": 800,
+     "shawarma wrap": 1800,
+     "7up": 450,
+     "شاورما دجاج": 2200,
+     "falafel": 1200
+    },
+    "OFF1000",
+    2,
+    22,
+    false
+   ]
+  }
+ ]
+}

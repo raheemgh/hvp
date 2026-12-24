@@ -1,0 +1,32 @@
+{
+ "composite": "hours_report",
+ "subs": [
+  {
+   "name": "is_open",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/is_open.task.json",
+   "hidden": "../boltane_orders/hidden/is_open.hidden.json"
+  },
+  {
+   "name": "next_open",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/next_open.task.json",
+   "hidden": "../boltane_orders/hidden/next_open.hidden.json"
+  },
+  {
+   "name": "merge_slots",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/merge_slots.task.json",
+   "hidden": "../boltane_orders/hidden/merge_slots.hidden.json"
+  }
+ ],
+ "glue": {
+  "id": "hours_report__glue",
+  "task": "decomp/hours_report.glue.task.json",
+  "hidden": "hidden/hours_report.hidden.json"
+ },
+ "given_block": {
+  "begin": "# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---",
+  "end": "# --- END GIVEN HELPERS ---"
+ }
+}

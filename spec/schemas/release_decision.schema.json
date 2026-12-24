@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release_decision.schema.json",
+  "title": "ReleaseDecision",
+  "description": "Phase 3 output delivered to the user together with the artifact.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "decided_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "verdict": {
+      "enum": [
+        "SHIP",
+        "SHIP_WARN",
+        "BLOCK"
+      ]
+    },
+    "partial": {
+      "type": "boolean"
+    },
+    "run_risk": {
+      "type": "number"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "flagged_units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unit_id": {
+            "$ref": "common.schema.json#/$defs/unit_id"
+          },
+          "file_path": {
+            "$ref": "common.schema.json#/$defs/safe_path"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "manual_check": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "reason"
+        ]
+      }
+    },
+    "manual_checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 6
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "verified",
+        "assumed",
+        "unverified"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "$ref": "common.schema.json#/$defs/safe_path"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "bytes": {
+            "$ref": "common.schema.json#/$defs/count"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ]
+      }
+    },
+    "delivered_units": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/unit_id"
+      }
+    },
+    "failed_units": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/unit_id"
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "properties": {
+        "performed": {
+          "type": "boolean"
+        },
+        "packet_id": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "manual_packet",
+            "api",
+            "none"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "performed",
+        "mode"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "decided_at",
+    "verdict",
+    "partial",
+    "run_risk",
+    "reasons",
+    "flagged_units",
+    "manual_checks",
+    "report",
+    "artifacts",
+    "escalation"
+  ]
+}

@@ -1,0 +1,962 @@
+{
+ "id": "parse_item_line",
+ "function": "parse_item_line",
+ "lang": "python",
+ "inputs": [
+  {
+   "args": [
+    "burger"
+   ]
+  },
+  {
+   "args": [
+    "  burger  "
+   ]
+  },
+  {
+   "args": [
+    "2 burger"
+   ]
+  },
+  {
+   "args": [
+    "2x burger"
+   ]
+  },
+  {
+   "args": [
+    "2 x burger"
+   ]
+  },
+  {
+   "args": [
+    "2× burger"
+   ]
+  },
+  {
+   "args": [
+    "×2 burger"
+   ]
+  },
+  {
+   "args": [
+    "x2 burger"
+   ]
+  },
+  {
+   "args": [
+    "burger 2"
+   ]
+  },
+  {
+   "args": [
+    "burger x2"
+   ]
+  },
+  {
+   "args": [
+    "burger x 2"
+   ]
+  },
+  {
+   "args": [
+    "burger ×2"
+   ]
+  },
+  {
+   "args": [
+    "burger 2x"
+   ]
+  },
+  {
+   "args": [
+    "burger x"
+   ]
+  },
+  {
+   "args": [
+    "2"
+   ]
+  },
+  {
+   "args": [
+    "x2"
+   ]
+  },
+  {
+   "args": [
+    "1 x"
+   ]
+  },
+  {
+   "args": [
+    "0 burger"
+   ]
+  },
+  {
+   "args": [
+    "100 burger"
+   ]
+  },
+  {
+   "args": [
+    "99 burger"
+   ]
+  },
+  {
+   "args": [
+    "٣ burger"
+   ]
+  },
+  {
+   "args": [
+    "burger ٣"
+   ]
+  },
+  {
+   "args": [
+    "٧up"
+   ]
+  },
+  {
+   "args": [
+    "2 7up"
+   ]
+  },
+  {
+   "args": [
+    "Shawarma  Wrap 2"
+   ]
+  },
+  {
+   "args": [
+    "BURGER X 3"
+   ]
+  },
+  {
+   "args": [
+    "2 X"
+   ]
+  },
+  {
+   "args": [
+    "3 3"
+   ]
+  },
+  {
+   "args": [
+    "3 x 3"
+   ]
+  },
+  {
+   "args": [
+    "burger 2 3"
+   ]
+  },
+  {
+   "args": [
+    "x 2 burger"
+   ]
+  },
+  {
+   "args": [
+    "2x"
+   ]
+  },
+  {
+   "args": [
+    "burger x2 extra"
+   ]
+  },
+  {
+   "args": [
+    ""
+   ]
+  },
+  {
+   "args": [
+    "   "
+   ]
+  },
+  {
+   "args": [
+    "\t2\tburger\t"
+   ]
+  },
+  {
+   "args": [
+    "1 X cola"
+   ]
+  },
+  {
+   "args": [
+    "cola × 5"
+   ]
+  },
+  {
+   "args": [
+    "cola 5 ×"
+   ]
+  },
+  {
+   "args": [
+    "5 5 5"
+   ]
+  },
+  {
+   "args": [
+    "×"
+   ]
+  },
+  {
+   "args": [
+    "x"
+   ]
+  },
+  {
+   "args": [
+    "10 x×"
+   ]
+  },
+  {
+   "args": [
+    "7 7up"
+   ]
+  },
+  {
+   "args": [
+    "x7 7up"
+   ]
+  },
+  {
+   "args": [
+    "۳ falafel"
+   ]
+  },
+  {
+   "args": [
+    "falafel ۳×"
+   ]
+  },
+  {
+   "args": [
+    "Falafel X۰"
+   ]
+  },
+  {
+   "args": [
+    "99x"
+   ]
+  },
+  {
+   "args": [
+    "1×"
+   ]
+  },
+  {
+   "args": [
+    5
+   ]
+  },
+  {
+   "args": [
+    null
+   ]
+  },
+  {
+   "args": [
+    "٣× wrap"
+   ]
+  },
+  {
+   "args": [
+    "cola x ۴"
+   ]
+  },
+  {
+   "args": [
+    "0 cola"
+   ]
+  },
+  {
+   "args": [
+    "X2 cola extra"
+   ]
+  },
+  {
+   "args": [
+    "shawarma wrap x ٣"
+   ]
+  },
+  {
+   "args": [
+    "99 x salad"
+   ]
+  },
+  {
+   "args": [
+    "  7up  "
+   ]
+  },
+  {
+   "args": [
+    "FALAFEL 100"
+   ]
+  },
+  {
+   "args": [
+    "شاورما دجاج 3"
+   ]
+  },
+  {
+   "args": [
+    "fries x۴"
+   ]
+  },
+  {
+   "args": [
+    "٣ box"
+   ]
+  },
+  {
+   "args": [
+    "X10 burger extra"
+   ]
+  },
+  {
+   "args": [
+    "box x10"
+   ]
+  },
+  {
+   "args": [
+    "cola 2"
+   ]
+  },
+  {
+   "args": [
+    "1x cola"
+   ]
+  },
+  {
+   "args": [
+    "WRAP 0"
+   ]
+  },
+  {
+   "args": [
+    "salad ٣ ٣"
+   ]
+  },
+  {
+   "args": [
+    "99 x 99"
+   ]
+  },
+  {
+   "args": [
+    "1 fries"
+   ]
+  },
+  {
+   "args": [
+    "box x"
+   ]
+  },
+  {
+   "args": [
+    "fries x"
+   ]
+  },
+  {
+   "args": [
+    "falafel 2x"
+   ]
+  },
+  {
+   "args": [
+    "X12 7up extra"
+   ]
+  },
+  {
+   "args": [
+    "7up x3"
+   ]
+  },
+  {
+   "args": [
+    "salad x 99"
+   ]
+  },
+  {
+   "args": [
+    "0x x"
+   ]
+  },
+  {
+   "args": [
+    "100  box   "
+   ]
+  },
+  {
+   "args": [
+    "x 100 100"
+   ]
+  },
+  {
+   "args": [
+    "شاورما دجاج x"
+   ]
+  },
+  {
+   "args": [
+    "100 cola"
+   ]
+  },
+  {
+   "args": [
+    "×0 box"
+   ]
+  },
+  {
+   "args": [
+    "7up x ۴"
+   ]
+  },
+  {
+   "args": [
+    "FALAFEL 3"
+   ]
+  },
+  {
+   "args": [
+    "1"
+   ]
+  },
+  {
+   "args": [
+    "۴"
+   ]
+  },
+  {
+   "args": [
+    "100 x 100"
+   ]
+  },
+  {
+   "args": [
+    "  shawarma wrap  "
+   ]
+  },
+  {
+   "args": [
+    "1 falafel"
+   ]
+  },
+  {
+   "args": [
+    "falafel x 0"
+   ]
+  },
+  {
+   "args": [
+    "×100 fries"
+   ]
+  },
+  {
+   "args": [
+    "x ۴x"
+   ]
+  },
+  {
+   "args": [
+    "2x shawarma wrap"
+   ]
+  }
+ ],
+ "expected": [
+  {
+   "ok": [
+    1,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "burger x"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    99,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "7up"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "7up"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "shawarma wrap"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "burger"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    3,
+    "3"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "3"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "burger 2"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "x 2 burger"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    1,
+    "burger x2 extra"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    2,
+    "burger"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "cola"
+   ]
+  },
+  {
+   "ok": [
+    5,
+    "cola"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "cola 5 ×"
+   ]
+  },
+  {
+   "ok": [
+    5,
+    "5 5"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "×"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "x"
+   ]
+  },
+  {
+   "ok": [
+    10,
+    "x×"
+   ]
+  },
+  {
+   "ok": [
+    7,
+    "7up"
+   ]
+  },
+  {
+   "ok": [
+    7,
+    "7up"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "falafel"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "falafel"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    3,
+    "wrap"
+   ]
+  },
+  {
+   "ok": [
+    4,
+    "cola"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    2,
+    "cola extra"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "shawarma wrap"
+   ]
+  },
+  {
+   "ok": [
+    99,
+    "salad"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "7up"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    3,
+    "شاورما دجاج"
+   ]
+  },
+  {
+   "ok": [
+    4,
+    "fries"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "box"
+   ]
+  },
+  {
+   "ok": [
+    10,
+    "burger extra"
+   ]
+  },
+  {
+   "ok": [
+    10,
+    "box"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "cola"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "cola"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    3,
+    "salad 3"
+   ]
+  },
+  {
+   "ok": [
+    99,
+    "99"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "fries"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "box x"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "fries x"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "falafel"
+   ]
+  },
+  {
+   "ok": [
+    12,
+    "7up extra"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "7up"
+   ]
+  },
+  {
+   "ok": [
+    99,
+    "salad"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    1,
+    "شاورما دجاج x"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    4,
+    "7up"
+   ]
+  },
+  {
+   "ok": [
+    3,
+    "falafel"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    1,
+    "shawarma wrap"
+   ]
+  },
+  {
+   "ok": [
+    1,
+    "falafel"
+   ]
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "exc": "ValueError"
+  },
+  {
+   "ok": [
+    4,
+    "x"
+   ]
+  },
+  {
+   "ok": [
+    2,
+    "shawarma wrap"
+   ]
+  }
+ ]
+}

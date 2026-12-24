@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "lease_id": "ls_9f3a1c7e",
+  "run_id": "run_20261005_0001",
+  "issued_at": "2026-10-05T09:00:00Z",
+  "expires_at": "2026-10-05T09:02:00Z",
+  "gateway_base_url": "http://127.0.0.1:8787/v1",
+  "lease_token": "tok_3b1f0c9e7d2a4b68",
+  "provider_id": "prov-a",
+  "model_id": "model-x",
+  "family": "famA",
+  "limits": {
+    "rpm_remaining": 17,
+    "rpd_remaining": 640,
+    "max_output_tokens": 1500
+  },
+  "data_policy": {
+    "trains_on_data": "unknown",
+    "retention_days": null
+  }
+}

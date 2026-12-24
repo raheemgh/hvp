@@ -1,0 +1,32 @@
+{
+ "date": "2026-10-26 07:45 UTC",
+ "python": "3.12.3",
+ "coverage_core_pct": 93.5,
+ "checks": [
+  [
+   "ruff (E,F,W,I,B,UP)",
+   "نجح",
+   "All checks passed!"
+  ],
+  [
+   "mypy",
+   "نجح",
+   "Success: no issues found in 49 source files"
+  ],
+  [
+   "تحقق المواصفات (مخططات/أمثلة/معاملات/مراجع/MANIFEST)",
+   "نجح",
+   "schemas=17 examples=14 patterns=7 parameters=90 status=90 doc_refs=43 manifest_files=52"
+  ],
+  [
+   "pytest (وحدة + تكامل + محاكاة)",
+   "نجح",
+   "289 اختباراً في 164 ثانية"
+  ],
+  [
+   "مجموعة العزل المعادية (الصندوق المحلي)",
+   "نجح",
+   "36 اختباراً في 11 ثانية"
+  ]
+ ]
+}

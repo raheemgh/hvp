@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261005_0001",
+  "created_at": "2026-10-05T09:00:00Z",
+  "entry": "spec",
+  "author": "claude",
+  "request_sha256": "3f7d2f8f3e7222a12063d995b5cfb823affc09492209f5a793879716f209572c",
+  "pattern": "new_endpoint",
+  "clarity": {
+    "S": 1.0,
+    "estimators": [
+      "claude"
+    ]
+  },
+  "uo": {
+    "constants": [
+      {
+        "name": "framework",
+        "value": "FastAPI",
+        "source": "user_text",
+        "source_span": "FastAPI"
+      },
+      {
+        "name": "route",
+        "value": "/orders",
+        "source": "user_text",
+        "source_span": "/orders"
+      },
+      {
+        "name": "db",
+        "value": "Supabase",
+        "source": "user_text",
+        "source_span": "Supabase"
+      },
+      {
+        "name": "page_size",
+        "value": "20",
+        "source": "user_text",
+        "source_span": "pagination 20"
+      },
+      {
+        "name": "auth",
+        "value": "JWT",
+        "source": "user_text",
+        "source_span": "JWT"
+      }
+    ],
+    "predicates": [
+      {
+        "id": "p1",
+        "kind": "route_defined",
+        "target": "/orders",
+        "expect": "GET",
+        "checkable": true,
+        "source_span": "/orders"
+      },
+      {
+        "id": "p2",
+        "kind": "dependency_forbidden",
+        "target": "flask",
+        "expect": "",
+        "checkable": true
+      },
+      {
+        "id": "p3",
+        "kind": "manual",
+        "target": "keep the code readable",
+        "checkable": false,
+        "source_span": "readable"
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "a1",
+        "text": "Pagination uses page and page_size query parameters",
+        "origin": "pattern_default",
+        "confirmed": false
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "u01",
+      "title": "models",
+      "role_tag": "data",
+      "level": 0,
+      "deps": [],
+      "file_path": "app/models.py",
+      "interface": {
+        "language": "python",
+        "symbols": [
+          {
+            "name": "OrderOut",
+            "kind": "class",
+            "signature": "OrderOut(...)"
+          }
+        ]
+      },
+      "spec": "models",
+      "difficulty": 0.25,
+      "monolithic": false,
+      "pure": true,
+      "doc_snippets": [],
+      "acceptance_tests": [
+        {
+          "id": "u01_ex",
+          "kind": "example",
+          "sha256": "115a43ae330c677dba6ac44925ba1cc32cfb7644605ced0a6b9376cbe8900045",
+          "source": "claude"
+        }
+      ],
+      "oracle_sources": [
+        "golden_examples"
+      ],
+      "max_attempts": 4
+    },
+    {
+      "id": "u02",
+      "title": "data_access",
+      "role_tag": "data",
+      "level": 1,
+      "deps": [
+        "u01"
+      ],
+      "file_path": "app/data_access.py",
+      "interface": {
+        "language": "python",
+        "symbols": [
+          {
+            "name": "list_orders",
+            "kind": "function",
+            "signature": "list_orders(page:int, page_size:int)->list[OrderOut]"
+          }
+        ]
+      },
+      "spec": "data_access",
+      "difficulty": 0.4,
+      "monolithic": false,
+      "pure": false,
+      "doc_snippets": [],
+      "acceptance_tests": [
+        {
+          "id": "u02_ex",
+          "kind": "example",
+          "sha256": "4d1ea0e3030bd21ded19dcd4f13c18e90212ba055fd77c7539f88a7d30013a58",
+          "source": "claude"
+        }
+      ],
+      "oracle_sources": [
+        "golden_examples",
+        "recorded_fixtures"
+      ],
+      "max_attempts": 4
+    },
+    {
+      "id": "u03",
+      "title": "handler",
+      "role_tag": "api",
+      "level": 2,
+      "deps": [
+        "u01",
+        "u02"
+      ],
+      "file_path": "app/handler.py",
+      "interface": {
+        "language": "python",
+        "symbols": [
+          {
+            "name": "get_orders",
+            "kind": "route",
+            "signature": "get_orders(...)"
+          }
+        ]
+      },
+      "spec": "handler",
+      "difficulty": 0.45,
+      "monolithic": false,
+      "pure": false,
+      "doc_snippets": [],
+      "acceptance_tests": [
+        {
+          "id": "u03_ex",
+          "kind": "example",
+          "sha256": "f54861659fd823a27b2054332827351c55f3e59ee738e3a4645c0a50f42e18d6",
+          "source": "claude"
+        }
+      ],
+      "oracle_sources": [
+        "golden_examples",
+        "openapi_contract"
+      ],
+      "max_attempts": 4
+    },
+    {
+      "id": "u04",
+      "title": "register",
+      "role_tag": "glue",
+      "level": 3,
+      "deps": [
+        "u03"
+      ],
+      "file_path": "app/register.py",
+      "interface": {
+        "language": "python",
+        "symbols": [
+          {
+            "name": "register_routes",
+            "kind": "function",
+            "signature": "register_routes(...)"
+          }
+        ]
+      },
+      "spec": "register",
+      "difficulty": 0.2,
+      "monolithic": false,
+      "pure": false,
+      "doc_snippets": [],
+      "acceptance_tests": [
+        {
+          "id": "u04_ex",
+          "kind": "example",
+          "sha256": "8afe7b01043423a740a76e4f2873c4abf33afdbf2c7f23823974fc85015058de",
+          "source": "claude"
+        }
+      ],
+      "oracle_sources": [
+        "golden_examples"
+      ],
+      "max_attempts": 4
+    }
+  ],
+  "integration_tests": [
+    {
+      "id": "it_orders_flow",
+      "kind": "contract",
+      "sha256": "e74c68b81a21642479d3b6ef437f54261b67d57194744a611c42a0955b2e772e",
+      "source": "claude"
+    }
+  ],
+  "e2e": {
+    "fixtures_available": true,
+    "scenarios": [
+      {
+        "id": "e1",
+        "description": "GET /orders?page=1 returns 20 items with a valid JWT",
+        "fixture_sha256": "46989e2bb7f27c9600362112970a5a25b85a86f570b8d5f1095981a405909a04",
+        "expected_sha256": "1eeffe64ffed560e873c2329ca0da9aa4357d412ff6eea74cefbaa8d841ba44e"
+      }
+    ]
+  },
+  "acceptance_examples": [
+    {
+      "input": "GET /orders?page=1 (valid JWT)",
+      "output": "200, list of 20 orders",
+      "kind": "normal"
+    },
+    {
+      "input": "GET /orders without token",
+      "output": "401",
+      "kind": "edge"
+    }
+  ],
+  "flags": {
+    "plan_dispute": false,
+    "novel": false,
+    "trusted_entry": true
+  },
+  "risk_class": "medium",
+  "budget": {
+    "max_llm_calls": 70,
+    "max_wall_s": 1800,
+    "max_claude_calls": 3
+  },
+  "packaging": {
+    "kind": "none"
+  },
+  "contract_sha256": "4f60ba79cba832dbc098dc5c13aac548152b6ccb60d75ab80f7dff2d91a4cdc3"
+}

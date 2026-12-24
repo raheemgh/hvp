@@ -1,0 +1,624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_contract.schema.json",
+  "title": "TaskContract",
+  "description": "Phase 1 output / Claude-authored input. Immutable once accepted; every later phase reads only this.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "entry": {
+      "enum": [
+        "spec",
+        "raw"
+      ]
+    },
+    "author": {
+      "enum": [
+        "claude",
+        "hierarchy",
+        "human"
+      ]
+    },
+    "request_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "pattern": {
+      "$ref": "common.schema.json#/$defs/pattern_or_novel"
+    },
+    "clarity": {
+      "type": "object",
+      "properties": {
+        "S": {
+          "$ref": "common.schema.json#/$defs/score01"
+        },
+        "estimators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "S"
+      ]
+    },
+    "uo": {
+      "type": "object",
+      "properties": {
+        "constants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "user_text",
+                  "user_example",
+                  "claude_spec",
+                  "pattern_default"
+                ]
+              },
+              "source_span": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value",
+              "source"
+            ]
+          }
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uo_predicate"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assumption"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constants",
+        "predicates",
+        "assumptions"
+      ]
+    },
+    "manifest": {
+      "$ref": "#/$defs/manifest"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unit"
+      },
+      "minItems": 1,
+      "maxItems": 60
+    },
+    "integration_tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/test_ref"
+      }
+    },
+    "e2e": {
+      "type": "object",
+      "properties": {
+        "fixtures_available": {
+          "type": "boolean"
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "fixture_sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              },
+              "expected_sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "description"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fixtures_available",
+        "scenarios"
+      ]
+    },
+    "acceptance_examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "normal",
+              "edge"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "input",
+          "output",
+          "kind"
+        ]
+      }
+    },
+    "flags": {
+      "type": "object",
+      "properties": {
+        "plan_dispute": {
+          "type": "boolean"
+        },
+        "novel": {
+          "type": "boolean"
+        },
+        "trusted_entry": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "plan_dispute",
+        "novel",
+        "trusted_entry"
+      ]
+    },
+    "risk_class": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_llm_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_wall_s": {
+          "type": "integer",
+          "minimum": 30
+        },
+        "max_claude_calls": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_llm_calls",
+        "max_wall_s",
+        "max_claude_calls"
+      ]
+    },
+    "packaging": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "zip"
+          ]
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/safe_path"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ]
+    },
+    "contract_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "created_at",
+    "entry",
+    "author",
+    "pattern",
+    "clarity",
+    "uo",
+    "units",
+    "integration_tests",
+    "e2e",
+    "flags",
+    "risk_class",
+    "budget",
+    "packaging"
+  ],
+  "$defs": {
+    "test_ref": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "enum": [
+            "example",
+            "property",
+            "reproducer",
+            "characterization",
+            "contract",
+            "e2e"
+          ]
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "source": {
+          "enum": [
+            "claude",
+            "human",
+            "fixture",
+            "dual_llm",
+            "single_llm",
+            "reference_impl"
+          ]
+        },
+        "writer_families": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/family"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "sha256",
+        "source"
+      ]
+    },
+    "uo_predicate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "identifier_exists",
+            "identifier_forbidden",
+            "literal_equals",
+            "numeric_constant",
+            "route_defined",
+            "dependency_allowed",
+            "dependency_forbidden",
+            "file_exists",
+            "regex_present",
+            "regex_absent",
+            "manual"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "expect": {
+          "type": "string"
+        },
+        "checkable": {
+          "type": "boolean",
+          "description": "false => reported as unverified, never assumed satisfied"
+        },
+        "source_span": {
+          "type": "string",
+          "description": "verbatim quote from the user request, or empty for pattern defaults"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "checkable"
+      ]
+    },
+    "assumption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "enum": [
+            "pattern_default",
+            "model_inferred",
+            "claude_inferred"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "origin"
+      ]
+    },
+    "unit": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/unit_id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role_tag": {
+          "$ref": "common.schema.json#/$defs/role_tag"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deps": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/unit_id"
+          },
+          "uniqueItems": true
+        },
+        "file_path": {
+          "$ref": "common.schema.json#/$defs/safe_path"
+        },
+        "interface": {
+          "type": "object",
+          "properties": {
+            "language": {
+              "enum": [
+                "python",
+                "javascript",
+                "typescript",
+                "sql",
+                "shell",
+                "other"
+              ]
+            },
+            "symbols": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "enum": [
+                      "function",
+                      "class",
+                      "route",
+                      "file",
+                      "table",
+                      "constant"
+                    ]
+                  },
+                  "signature": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "language",
+            "symbols"
+          ]
+        },
+        "spec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "difficulty": {
+          "$ref": "common.schema.json#/$defs/score01"
+        },
+        "monolithic": {
+          "type": "boolean"
+        },
+        "pure": {
+          "type": "boolean"
+        },
+        "doc_snippets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "text_sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "text_sha256"
+            ]
+          }
+        },
+        "acceptance_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/test_ref"
+          },
+          "minItems": 1
+        },
+        "oracle_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/oracle_source"
+          },
+          "minItems": 1
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "role_tag",
+        "level",
+        "deps",
+        "interface",
+        "spec",
+        "difficulty",
+        "monolithic",
+        "pure",
+        "acceptance_tests",
+        "oracle_sources"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "$ref": "common.schema.json#/$defs/safe_path"
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "exports": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "imports": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "purpose"
+            ]
+          },
+          "minItems": 1
+        },
+        "shared_constants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value"
+            ]
+          }
+        },
+        "env_vars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "db_schema_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "sha256"
+      ]
+    }
+  }
+}

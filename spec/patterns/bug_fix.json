@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "bug_fix",
+  "title": "Bug fix",
+  "version": "1.0.0",
+  "description": "Fix a defect given an error message and a location. The test that reproduces the defect is written first and must fail before the patch and pass after.",
+  "triggers": {
+    "examples": [
+      "KeyError: 'user_id' in handlers/orders.py::create_order, should return 400",
+      "the pagination returns duplicate rows on page 2"
+    ],
+    "negatives": [
+      "add a new endpoint",
+      "rewrite the module for readability"
+    ]
+  },
+  "slots": [
+    {
+      "name": "error_text",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "location",
+      "kind": "string",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "expected_behavior",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "repro_steps",
+      "kind": "free_text",
+      "required": false,
+      "span_required": true
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "reproducer",
+      "title": "Failing reproducer test",
+      "role_tag": "glue",
+      "deps": [],
+      "difficulty_prior": 0.3,
+      "pure": false
+    },
+    {
+      "key": "patch",
+      "title": "Patch",
+      "role_tag": "algo",
+      "deps": [
+        "reproducer"
+      ],
+      "difficulty_prior": 0.5,
+      "pure": false
+    },
+    {
+      "key": "regression",
+      "title": "Regression guard",
+      "role_tag": "glue",
+      "deps": [
+        "patch"
+      ],
+      "difficulty_prior": 0.3,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "reproducer",
+      "reference_impl"
+    ],
+    "test_generation": "Reproducer must fail on the original code and pass on the patched code (fail-to-pass). The existing test suite is the reference and must still pass (pass-to-pass).",
+    "required_inputs": [
+      "the failing input or stack trace",
+      "the existing test suite or at least the function under repair"
+    ],
+    "min_examples": 1
+  },
+  "gates": {
+    "disabled": [
+      "differential"
+    ]
+  },
+  "e2e": {
+    "kind": "characterization",
+    "notes": "Existing behaviour outside the bug must be unchanged."
+  },
+  "risk": {
+    "prior": 0.35
+  }
+}

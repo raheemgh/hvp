@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261005_0001",
+  "decided_at": "2026-10-05T09:00:00Z",
+  "verdict": "SHIP_WARN",
+  "partial": false,
+  "run_risk": 0.61,
+  "reasons": [
+    "unit u03 is in the riskiest 25% of units",
+    "1 constraint is not machine-checkable"
+  ],
+  "flagged_units": [
+    {
+      "unit_id": "u03",
+      "file_path": "app/handler.py",
+      "reason": "highest risk score (0.61)",
+      "manual_check": "Call GET /orders with page_size=0 and with a malformed token and confirm 4xx, not 500"
+    }
+  ],
+  "manual_checks": [
+    "Call GET /orders with page_size=0 and with a malformed token and confirm 4xx, not 500"
+  ],
+  "report": {
+    "verified": [
+      "route /orders exists (GET)",
+      "framework flask not imported",
+      "all acceptance examples pass",
+      "clean-room build + 1 recorded request replay pass"
+    ],
+    "assumed": [
+      "Pagination uses page and page_size query parameters"
+    ],
+    "unverified": [
+      "keep the code readable"
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "dist/orders_endpoint.zip",
+      "sha256": "4a70fe9aa6436e02c2dea340fbd1e352e4ef2d8ce6ca52ad25d4b95471fc8bf2",
+      "bytes": 8123
+    }
+  ],
+  "delivered_units": [
+    "u01",
+    "u02",
+    "u03",
+    "u04"
+  ],
+  "failed_units": [],
+  "escalation": {
+    "performed": false,
+    "mode": "none"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "id": "bot_feature",
+  "title": "Bot feature (WhatsApp/Telegram)",
+  "version": "1.0.0",
+  "description": "A message-handling feature for a chat bot, verified by replaying real recorded payloads rather than LLM-written mocks.",
+  "triggers": {
+    "examples": [
+      "add an appointment booking feature to the WhatsApp bot using Baileys and Supabase",
+      "a /orders command that lists the user's last 5 orders"
+    ],
+    "negatives": [
+      "write a standalone script",
+      "refactor the gateway"
+    ]
+  },
+  "slots": [
+    {
+      "name": "platform",
+      "kind": "enum",
+      "required": true,
+      "span_required": true,
+      "values": [
+        "WhatsApp",
+        "Telegram",
+        "Discord"
+      ]
+    },
+    {
+      "name": "library",
+      "kind": "enum",
+      "required": true,
+      "span_required": true,
+      "values": [
+        "Baileys",
+        "python-telegram-bot",
+        "aiogram",
+        "whatsapp-web.js"
+      ]
+    },
+    {
+      "name": "trigger",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "behavior",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "db",
+      "kind": "enum",
+      "required": false,
+      "span_required": true,
+      "values": [
+        "Supabase",
+        "SQLite",
+        "none"
+      ],
+      "default": "none"
+    },
+    {
+      "name": "fixtures",
+      "kind": "list",
+      "required": false,
+      "span_required": false
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "parser",
+      "title": "Message parser",
+      "role_tag": "glue",
+      "deps": [],
+      "difficulty_prior": 0.3,
+      "pure": true
+    },
+    {
+      "key": "state",
+      "title": "State store",
+      "role_tag": "data",
+      "deps": [],
+      "difficulty_prior": 0.4,
+      "pure": false
+    },
+    {
+      "key": "handler",
+      "title": "Handler",
+      "role_tag": "api",
+      "deps": [
+        "parser",
+        "state"
+      ],
+      "difficulty_prior": 0.5,
+      "pure": false
+    },
+    {
+      "key": "reply",
+      "title": "Reply builder",
+      "role_tag": "ui",
+      "deps": [
+        "handler"
+      ],
+      "difficulty_prior": 0.3,
+      "pure": true
+    },
+    {
+      "key": "wiring",
+      "title": "Wiring into the bot",
+      "role_tag": "glue",
+      "deps": [
+        "handler",
+        "reply"
+      ],
+      "difficulty_prior": 0.25,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "recorded_fixtures",
+      "golden_examples"
+    ],
+    "test_generation": "Replay recorded real message payloads through the handler and compare replies and DB effects to approved expectations.",
+    "required_inputs": [
+      "at least 3 recorded real payloads from the running bot",
+      "approved expected replies"
+    ],
+    "min_examples": 3
+  },
+  "gates": {
+    "disabled": []
+  },
+  "e2e": {
+    "kind": "message_replay",
+    "notes": "Replay the full payload set through the packaged app."
+  },
+  "risk": {
+    "prior": 0.35
+  }
+}

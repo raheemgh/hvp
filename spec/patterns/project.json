@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "id": "project",
+  "title": "Multi-file project (optionally zipped)",
+  "version": "1.0.0",
+  "description": "A multi-file project. A manifest (file tree, interfaces, shared constants, env vars, DB schema) is produced and frozen before any file is generated; boilerplate comes from templates; the archive is built by a deterministic script.",
+  "triggers": {
+    "examples": [
+      "build a Telegram bot project in Python/FastAPI with Supabase, Dockerfile and tests, deliver as a zip",
+      "scaffold a small REST service with 3 routes and tests"
+    ],
+    "negatives": [
+      "add one endpoint",
+      "fix a bug"
+    ]
+  },
+  "slots": [
+    {
+      "name": "language",
+      "kind": "enum",
+      "required": true,
+      "span_required": true,
+      "values": [
+        "Python",
+        "JavaScript",
+        "TypeScript"
+      ]
+    },
+    {
+      "name": "framework",
+      "kind": "string",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "platform",
+      "kind": "string",
+      "required": false,
+      "span_required": true
+    },
+    {
+      "name": "db",
+      "kind": "string",
+      "required": false,
+      "span_required": true
+    },
+    {
+      "name": "features",
+      "kind": "free_text",
+      "required": true,
+      "span_required": true
+    },
+    {
+      "name": "packaging",
+      "kind": "enum",
+      "required": false,
+      "span_required": true,
+      "values": [
+        "none",
+        "zip"
+      ],
+      "default": "zip"
+    },
+    {
+      "name": "docker",
+      "kind": "boolean",
+      "required": false,
+      "span_required": true,
+      "default": "false"
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "manifest",
+      "title": "Manifest author",
+      "role_tag": "algo",
+      "deps": [],
+      "difficulty_prior": 0.6,
+      "pure": false,
+      "monolithic": true
+    },
+    {
+      "key": "files",
+      "title": "One unit per manifest file",
+      "role_tag": "glue",
+      "deps": [
+        "manifest"
+      ],
+      "difficulty_prior": 0.5,
+      "pure": false,
+      "expands_from_manifest": true
+    },
+    {
+      "key": "boilerplate",
+      "title": "Template-generated boilerplate",
+      "role_tag": "glue",
+      "deps": [
+        "manifest"
+      ],
+      "difficulty_prior": 0.1,
+      "pure": true,
+      "boilerplate": true
+    },
+    {
+      "key": "tests",
+      "title": "Project tests",
+      "role_tag": "glue",
+      "deps": [
+        "files"
+      ],
+      "difficulty_prior": 0.4,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "recorded_fixtures",
+      "golden_examples"
+    ],
+    "test_generation": "Per-file contract tests from the manifest interfaces; project-level smoke start and fixture replay in the clean room against the extracted archive.",
+    "required_inputs": [
+      "acceptance examples for each user-visible feature",
+      "recorded payloads when the project talks to a platform"
+    ],
+    "min_examples": 3
+  },
+  "gates": {
+    "disabled": []
+  },
+  "e2e": {
+    "kind": "smoke_start",
+    "notes": "Extract the zip into a fresh directory, install from the lockfile offline, start, replay fixtures."
+  },
+  "risk": {
+    "prior": 0.45
+  },
+  "deterministic_boilerplate": [
+    ".gitignore",
+    ".env.example",
+    "Dockerfile",
+    "requirements.lock",
+    "README.md"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+ "composite": "refund_quote",
+ "subs": [
+  {
+   "name": "price_cart",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/price_cart.task.json",
+   "hidden": "../boltane_orders/hidden/price_cart.hidden.json"
+  },
+  {
+   "name": "delivery_fee",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/delivery_fee.task.json",
+   "hidden": "../boltane_orders/hidden/delivery_fee.hidden.json"
+  },
+  {
+   "name": "loyalty_points",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/loyalty_points.task.json",
+   "hidden": "../boltane_orders/hidden/loyalty_points.hidden.json"
+  }
+ ],
+ "glue": {
+  "id": "refund_quote__glue",
+  "task": "decomp/refund_quote.glue.task.json",
+  "hidden": "hidden/refund_quote.hidden.json"
+ },
+ "given_block": {
+  "begin": "# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---",
+  "end": "# --- END GIVEN HELPERS ---"
+ }
+}

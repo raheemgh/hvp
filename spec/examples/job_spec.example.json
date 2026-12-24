@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "job_id": "job_00000001",
+  "run_id": "run_20261005_0001",
+  "unit_id": "u03",
+  "kind": "tests",
+  "image": "hvp/py312-sandbox@sha256:b29814cf5792e684cd75d6a7fce7a67a11887e312f87ca2ac2496d81f365ff72",
+  "bundle_sha256": "1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/"
+      ],
+      "timeout_s": 120
+    }
+  ],
+  "limits": {
+    "cpu_cores": 2,
+    "memory_mb": 1024,
+    "wall_s": 300,
+    "pids": 256,
+    "disk_mb": 512
+  },
+  "network": "none",
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "TZ": "UTC"
+  },
+  "expected_outputs": [
+    "report/junit.xml"
+  ],
+  "cache_key": "89dd5bff4fb6fd83ee0679edfb07756d0d22222a414f0c3ac6fd92c120e4fe4f",
+  "idempotent": true
+}

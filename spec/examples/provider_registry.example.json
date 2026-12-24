@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {
+      "id": "prov-a",
+      "display_name": "EXAMPLE provider A (placeholder, not real limits)",
+      "base_url": "https://api.example-a.test/v1",
+      "api_style": "openai_compatible",
+      "account_group": "acct-a",
+      "key_ref": "vault:prov-a",
+      "models": [
+        {
+          "id": "model-x",
+          "family": "famA",
+          "context_tokens": 32768,
+          "supports": {
+            "json_mode": true,
+            "tools": false,
+            "streaming": true
+          },
+          "capabilities": [
+            "codegen_api",
+            "repair",
+            "slot_fill"
+          ],
+          "limits": {
+            "rpm": 20,
+            "rpd": 1000,
+            "tpm": null,
+            "tpd": null
+          },
+          "reset": "utc_midnight",
+          "status": "probation",
+          "canary": {
+            "pass_rate": null,
+            "last_run_at": null
+          }
+        }
+      ],
+      "data_policy": {
+        "trains_on_data": "unknown",
+        "retention_days": null,
+        "region": "unknown"
+      },
+      "multi_account_allowed": "unknown",
+      "tos_notes": "Fill from the provider's terms before use.",
+      "state": "probation",
+      "egress_profile": "phone_vpn",
+      "onboarding": {
+        "probed_at": null,
+        "discovered_models": 0,
+        "rate_limit_headers_seen": false,
+        "notes": "New provider: starts in probation until the canary passes."
+      }
+    },
+    {
+      "id": "prov-b",
+      "display_name": "EXAMPLE provider B (placeholder)",
+      "base_url": "https://api.example-b.test/v1",
+      "api_style": "openai_compatible",
+      "account_group": "acct-b",
+      "key_ref": "vault:prov-b",
+      "models": [
+        {
+          "id": "model-y",
+          "family": "famB",
+          "context_tokens": 16384,
+          "capabilities": [
+            "classify",
+            "slot_fill",
+            "test_write"
+          ],
+          "limits": {
+            "rpm": 5,
+            "rpd": null,
+            "tpm": null,
+            "tpd": null
+          },
+          "reset": "unknown",
+          "status": "active",
+          "canary": {
+            "pass_rate": 0.9,
+            "last_run_at": "2026-10-05T08:00:00Z"
+          }
+        }
+      ],
+      "data_policy": {
+        "trains_on_data": "unknown",
+        "retention_days": null,
+        "region": "unknown"
+      },
+      "multi_account_allowed": "unknown",
+      "tos_notes": "",
+      "state": "active",
+      "egress_profile": "direct"
+    }
+  ]
+}

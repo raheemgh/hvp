@@ -1,0 +1,454 @@
+{
+ "schema_version": "1.0",
+ "id": "split_bill",
+ "lang": "python",
+ "function": "split_bill",
+ "params": [
+  "total",
+  "n"
+ ],
+ "spec": "split_bill(total, n) splits an amount of integer cents among n people. Raise ValueError if n < 1 or total < 0. Return a list of n integers that sums to total and is as even as possible: base = total // n; the first (total % n) entries are base + 1 and the remaining entries are base.",
+ "difficulty": 0.3,
+ "allowed_imports": [],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    100,
+    3
+   ],
+   "expected": {
+    "ok": [
+     34,
+     33,
+     33
+    ]
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    10,
+    4
+   ],
+   "expected": {
+    "ok": [
+     3,
+     3,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    9,
+    3
+   ],
+   "expected": {
+    "ok": [
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    1000,
+    7
+   ],
+   "expected": {
+    "ok": [
+     143,
+     143,
+     143,
+     143,
+     143,
+     143,
+     142
+    ]
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    5,
+    2
+   ],
+   "expected": {
+    "ok": [
+     3,
+     2
+    ]
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    371,
+    0
+   ]
+  },
+  {
+   "args": [
+    255,
+    5
+   ]
+  },
+  {
+   "args": [
+    397,
+    1
+   ]
+  },
+  {
+   "args": [
+    449,
+    4
+   ]
+  },
+  {
+   "args": [
+    452,
+    4
+   ]
+  },
+  {
+   "args": [
+    305,
+    0
+   ]
+  },
+  {
+   "args": [
+    56,
+    4
+   ]
+  },
+  {
+   "args": [
+    261,
+    4
+   ]
+  },
+  {
+   "args": [
+    37,
+    0
+   ]
+  },
+  {
+   "args": [
+    173,
+    5
+   ]
+  },
+  {
+   "args": [
+    448,
+    5
+   ]
+  },
+  {
+   "args": [
+    12,
+    7
+   ]
+  },
+  {
+   "args": [
+    6,
+    2
+   ]
+  },
+  {
+   "args": [
+    304,
+    6
+   ]
+  },
+  {
+   "args": [
+    398,
+    5
+   ]
+  },
+  {
+   "args": [
+    309,
+    6
+   ]
+  },
+  {
+   "args": [
+    364,
+    0
+   ]
+  },
+  {
+   "args": [
+    224,
+    0
+   ]
+  },
+  {
+   "args": [
+    129,
+    5
+   ]
+  },
+  {
+   "args": [
+    304,
+    0
+   ]
+  },
+  {
+   "args": [
+    479,
+    5
+   ]
+  },
+  {
+   "args": [
+    132,
+    6
+   ]
+  },
+  {
+   "args": [
+    181,
+    7
+   ]
+  },
+  {
+   "args": [
+    318,
+    0
+   ]
+  },
+  {
+   "args": [
+    57,
+    4
+   ]
+  },
+  {
+   "args": [
+    360,
+    6
+   ]
+  },
+  {
+   "args": [
+    209,
+    7
+   ]
+  },
+  {
+   "args": [
+    258,
+    2
+   ]
+  },
+  {
+   "args": [
+    99,
+    2
+   ]
+  },
+  {
+   "args": [
+    274,
+    0
+   ]
+  },
+  {
+   "args": [
+    268,
+    4
+   ]
+  },
+  {
+   "args": [
+    73,
+    2
+   ]
+  },
+  {
+   "args": [
+    402,
+    4
+   ]
+  },
+  {
+   "args": [
+    11,
+    3
+   ]
+  },
+  {
+   "args": [
+    19,
+    1
+   ]
+  },
+  {
+   "args": [
+    125,
+    5
+   ]
+  },
+  {
+   "args": [
+    174,
+    5
+   ]
+  },
+  {
+   "args": [
+    312,
+    6
+   ]
+  },
+  {
+   "args": [
+    276,
+    1
+   ]
+  },
+  {
+   "args": [
+    453,
+    0
+   ]
+  },
+  {
+   "args": [
+    235,
+    5
+   ]
+  },
+  {
+   "args": [
+    476,
+    7
+   ]
+  },
+  {
+   "args": [
+    464,
+    6
+   ]
+  },
+  {
+   "args": [
+    350,
+    7
+   ]
+  },
+  {
+   "args": [
+    438,
+    6
+   ]
+  },
+  {
+   "args": [
+    142,
+    5
+   ]
+  },
+  {
+   "args": [
+    11,
+    7
+   ]
+  },
+  {
+   "args": [
+    62,
+    4
+   ]
+  },
+  {
+   "args": [
+    331,
+    3
+   ]
+  },
+  {
+   "args": [
+    360,
+    2
+   ]
+  },
+  {
+   "args": [
+    188,
+    5
+   ]
+  },
+  {
+   "args": [
+    150,
+    2
+   ]
+  },
+  {
+   "args": [
+    118,
+    3
+   ]
+  },
+  {
+   "args": [
+    462,
+    1
+   ]
+  },
+  {
+   "args": [
+    385,
+    5
+   ]
+  },
+  {
+   "args": [
+    158,
+    3
+   ]
+  },
+  {
+   "args": [
+    210,
+    3
+   ]
+  },
+  {
+   "args": [
+    94,
+    2
+   ]
+  },
+  {
+   "args": [
+    124,
+    7
+   ]
+  },
+  {
+   "args": [
+    379,
+    3
+   ]
+  }
+ ]
+}

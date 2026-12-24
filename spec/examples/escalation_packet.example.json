@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "pk_0001",
+  "run_id": "run_20261005_0001",
+  "kind": "release_review",
+  "brief": "FastAPI /orders endpoint with JWT + Supabase pagination. All gates passed; u03 flagged as riskiest. Please check pagination bounds and error handling only.",
+  "uo_summary": [
+    "route /orders GET",
+    "no flask",
+    "page_size default 20"
+  ],
+  "items": [
+    {
+      "unit_id": "u03",
+      "why_flagged": "top-risk unit; single acceptance example for the error path",
+      "code_excerpt": "def get_orders(...): ...",
+      "evidence": "tests dual_agreed; differential agreed on 200 inputs"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Can page_size=0 or a negative value crash the handler?",
+      "answer_type": "yes_no"
+    }
+  ],
+  "response_format": "review_response.schema.json",
+  "token_estimate": 1800
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job_spec.schema.json",
+  "title": "JobSpec",
+  "description": "Unit of work pulled by a sandbox worker. Network is always none; no secrets in env; inputs are content-addressed.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "unit_id": {
+      "$ref": "common.schema.json#/$defs/unit_id"
+    },
+    "kind": {
+      "enum": [
+        "gate_static",
+        "tests",
+        "fuzz",
+        "differential",
+        "clean_room",
+        "e2e_replay",
+        "smoke_run",
+        "zip_build",
+        "zip_verify",
+        "sast_scan",
+        "dependency_audit"
+      ]
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^[a-z0-9._/-]+@sha256:[a-f0-9]{64}$",
+      "description": "image pinned by digest"
+    },
+    "bundle_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "timeout_s": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1800
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "argv",
+          "timeout_s"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "cpu_cores": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 8
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "wall_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        },
+        "pids": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4096
+        },
+        "disk_mb": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 8192
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cpu_cores",
+        "memory_mb",
+        "wall_s",
+        "pids",
+        "disk_mb"
+      ]
+    },
+    "network": {
+      "const": "none"
+    },
+    "env": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?!.*(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)).+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "maxProperties": 40
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/safe_path"
+      }
+    },
+    "cache_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "idempotent": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "run_id",
+    "kind",
+    "image",
+    "bundle_sha256",
+    "commands",
+    "limits",
+    "network",
+    "env",
+    "idempotent"
+  ]
+}

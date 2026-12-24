@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "escalation_packet.schema.json",
+  "title": "EscalationPacket",
+  "description": "Compact brief handed to Claude (pasted by the user or sent via API). Must stay small: contract summary, flagged evidence, specific questions.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "packet_id": {
+      "type": "string",
+      "minLength": 4
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "kind": {
+      "enum": [
+        "contract_authoring",
+        "plan_review",
+        "release_review",
+        "oracle_conflict"
+      ]
+    },
+    "brief": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500
+    },
+    "uo_summary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unit_id": {
+            "$ref": "common.schema.json#/$defs/unit_id"
+          },
+          "why_flagged": {
+            "type": "string"
+          },
+          "code_excerpt": {
+            "type": "string",
+            "maxLength": 6000
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 800
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "why_flagged"
+        ]
+      },
+      "maxItems": 12
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer_type": {
+            "enum": [
+              "yes_no",
+              "choice",
+              "text"
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question",
+          "answer_type"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "response_format": {
+      "const": "review_response.schema.json"
+    },
+    "token_estimate": {
+      "$ref": "common.schema.json#/$defs/count"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_id",
+    "run_id",
+    "kind",
+    "brief",
+    "items",
+    "questions",
+    "response_format"
+  ]
+}

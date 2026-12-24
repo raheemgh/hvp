@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "id": "new_endpoint",
+  "title": "New HTTP endpoint",
+  "version": "1.0.0",
+  "description": "Add one HTTP endpoint (FastAPI/Flask/Express) backed by a database, with optional auth and pagination.",
+  "triggers": {
+    "examples": [
+      "write a FastAPI endpoint /orders that returns orders from Supabase with pagination 20 and JWT auth",
+      "add a POST /items route that stores an item in SQLite"
+    ],
+    "negatives": [
+      "fix the KeyError in create_order",
+      "refactor the orders module"
+    ]
+  },
+  "slots": [
+    {
+      "name": "framework",
+      "kind": "enum",
+      "required": true,
+      "span_required": true,
+      "values": [
+        "FastAPI",
+        "Flask",
+        "Express"
+      ]
+    },
+    {
+      "name": "route",
+      "kind": "regex",
+      "required": true,
+      "span_required": true,
+      "regex": "^/[A-Za-z0-9/_{}-]*$"
+    },
+    {
+      "name": "method",
+      "kind": "enum",
+      "required": false,
+      "span_required": true,
+      "values": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "default": "GET"
+    },
+    {
+      "name": "db",
+      "kind": "enum",
+      "required": true,
+      "span_required": true,
+      "values": [
+        "Supabase",
+        "SQLite",
+        "Postgres",
+        "none"
+      ]
+    },
+    {
+      "name": "auth",
+      "kind": "enum",
+      "required": false,
+      "span_required": true,
+      "values": [
+        "none",
+        "JWT",
+        "API_key"
+      ],
+      "default": "none"
+    },
+    {
+      "name": "page_size",
+      "kind": "int",
+      "required": false,
+      "span_required": true,
+      "min": 1
+    },
+    {
+      "name": "response_shape",
+      "kind": "free_text",
+      "required": false,
+      "span_required": true
+    }
+  ],
+  "unit_template": [
+    {
+      "key": "models",
+      "title": "Request/response models",
+      "role_tag": "data",
+      "deps": [],
+      "difficulty_prior": 0.25,
+      "pure": true
+    },
+    {
+      "key": "data_access",
+      "title": "Data access layer",
+      "role_tag": "data",
+      "deps": [
+        "models"
+      ],
+      "difficulty_prior": 0.4,
+      "pure": false
+    },
+    {
+      "key": "auth",
+      "title": "Auth dependency",
+      "role_tag": "glue",
+      "deps": [
+        "models"
+      ],
+      "difficulty_prior": 0.35,
+      "pure": false,
+      "when": "auth != 'none'"
+    },
+    {
+      "key": "handler",
+      "title": "Route handler",
+      "role_tag": "api",
+      "deps": [
+        "models",
+        "data_access"
+      ],
+      "difficulty_prior": 0.45,
+      "pure": false
+    },
+    {
+      "key": "register",
+      "title": "Route registration",
+      "role_tag": "glue",
+      "deps": [
+        "handler"
+      ],
+      "difficulty_prior": 0.2,
+      "pure": false
+    }
+  ],
+  "oracle": {
+    "primary": [
+      "golden_examples",
+      "openapi_contract"
+    ],
+    "test_generation": "Request/response pairs come from the golden examples; a generated OpenAPI document is checked against the handler; the data layer is tested against a local test DB or recorded responses, never against LLM-written mocks.",
+    "required_inputs": [
+      "at least 2 request/response examples (user- or Claude-authored)"
+    ],
+    "min_examples": 2
+  },
+  "gates": {
+    "disabled": []
+  },
+  "e2e": {
+    "kind": "http_replay",
+    "notes": "Replay recorded requests against the running app in the clean room."
+  },
+  "risk": {
+    "prior": 0.25
+  },
+  "deterministic_boilerplate": [
+    ".env.example"
+  ]
+}

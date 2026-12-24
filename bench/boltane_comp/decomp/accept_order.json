@@ -1,0 +1,32 @@
+{
+ "composite": "accept_order",
+ "subs": [
+  {
+   "name": "is_open",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/is_open.task.json",
+   "hidden": "../boltane_orders/hidden/is_open.hidden.json"
+  },
+  {
+   "name": "next_open",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/next_open.task.json",
+   "hidden": "../boltane_orders/hidden/next_open.hidden.json"
+  },
+  {
+   "name": "delivery_fee",
+   "pack": "boltane_orders",
+   "task": "../boltane_orders/tasks/delivery_fee.task.json",
+   "hidden": "../boltane_orders/hidden/delivery_fee.hidden.json"
+  }
+ ],
+ "glue": {
+  "id": "accept_order__glue",
+  "task": "decomp/accept_order.glue.task.json",
+  "hidden": "hidden/accept_order.hidden.json"
+ },
+ "given_block": {
+  "begin": "# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---",
+  "end": "# --- END GIVEN HELPERS ---"
+ }
+}

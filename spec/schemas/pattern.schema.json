@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pattern.schema.json",
+  "title": "Pattern",
+  "description": "A reusable task template: slots to fill (with provenance), the unit skeleton, and - most important - where the truth for the tests comes from (oracle strategy).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/pattern_id"
+    },
+    "title": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 20
+    },
+    "triggers": {
+      "type": "object",
+      "properties": {
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "negatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "examples",
+        "negatives"
+      ]
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot"
+      },
+      "minItems": 1
+    },
+    "unit_template": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "role_tag": {
+            "$ref": "common.schema.json#/$defs/role_tag"
+          },
+          "deps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "difficulty_prior": {
+            "$ref": "common.schema.json#/$defs/score01"
+          },
+          "pure": {
+            "type": "boolean"
+          },
+          "monolithic": {
+            "type": "boolean"
+          },
+          "when": {
+            "type": "string"
+          },
+          "expands_from_manifest": {
+            "type": "boolean"
+          },
+          "boilerplate": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "title",
+          "role_tag",
+          "deps",
+          "difficulty_prior",
+          "pure"
+        ]
+      },
+      "minItems": 1
+    },
+    "oracle": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/oracle_source"
+          },
+          "minItems": 1
+        },
+        "test_generation": {
+          "type": "string",
+          "minLength": 10
+        },
+        "required_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "min_examples": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "test_generation",
+        "required_inputs",
+        "min_examples"
+      ]
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "disabled": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/gate_name"
+          }
+        },
+        "extra": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "disabled"
+      ]
+    },
+    "e2e": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "http_replay",
+            "message_replay",
+            "cli_golden",
+            "characterization",
+            "smoke_start",
+            "none"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ]
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "prior": {
+          "$ref": "common.schema.json#/$defs/score01"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prior"
+      ]
+    },
+    "deterministic_boilerplate": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "version",
+    "description",
+    "triggers",
+    "slots",
+    "unit_template",
+    "oracle",
+    "gates",
+    "e2e",
+    "risk"
+  ],
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "string",
+            "int",
+            "enum",
+            "regex",
+            "boolean",
+            "list",
+            "free_text"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regex": {
+          "type": "string"
+        },
+        "default": {
+          "type": "string"
+        },
+        "span_required": {
+          "type": "boolean"
+        },
+        "min": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "required",
+        "span_required"
+      ]
+    }
+  }
+}

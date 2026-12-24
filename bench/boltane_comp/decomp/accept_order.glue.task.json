@@ -1,0 +1,2168 @@
+{
+ "schema_version": "1.0",
+ "id": "accept_order__glue",
+ "lang": "python",
+ "function": "accept_order",
+ "params": [
+  "hours",
+  "weekday",
+  "minute",
+  "distance_km",
+  "subtotal",
+  "is_member"
+ ],
+ "spec": "You are writing the GLUE of a composite: `accept_order` below, in terms of helper functions that already exist, are verified, and are GIVEN to you as code. Your file must contain the given block EXACTLY as it is, between its two marker lines, followed by your `accept_order` (and any private helper of your own) which calls the helpers by name. Do not rewrite the helpers and do not rename them.\n\nInterfaces of the given helpers (their code is at the end):\n- is_open(hours, weekday, minute): is_open(hours, weekday, minute) returns True when the restaurant is open at that weekday and minute, otherwise False.\n- next_open(hours, weekday, minute): next_open(hours, weekday, minute) returns [weekday, minute] of the earliest moment at which the restaurant is open, starting with the given moment itself and then moving forward one minute at a tim...\n- delivery_fee(distance_km, subtotal, hour, is_member): delivery_fee(distance_km, subtotal, hour, is_member) returns the delivery fee for an order.\n\naccept_order(hours, weekday, minute, distance_km, subtotal, is_member) decides when an order placed at (weekday, minute) is served and what its delivery costs.\nAll money values are ints in minor units. Everywhere an int is expected a bool is NOT accepted. Argument errors raise ValueError (never another exception type); business problems are returned as described below. The helper functions listed below are GIVEN as code (a block you must keep unchanged); they are correct and their own rules are not repeated here. The NEW RULES below are in addition to what the helpers do and win wherever they overlap.\n\nArgument errors (ValueError), checked before anything else: hours, weekday or minute invalid as in the opening-hours rules; distance_km, subtotal or is_member invalid as in the delivery rules (a distance over 10 km is a ValueError, as there). The delivery rules also need an hour: it is not an argument here, it is the hour of the service moment (step 5), but the arguments above are validated at the start whatever that hour will be.\n\nSteps, in this exact order:\n1. open_now: whether the kitchen is open at (weekday, minute) (the opening-hours rules).\n2. NEW RULE A (closing soon): when open_now, look at the 14 following minutes (minute+1 ... minute+14, rolling over to the next weekday after 1439 and from Sunday (6) to Monday (0)). When all of them are open, the status is \"now\" and the service moment is (weekday, minute). When any of them is closed, the status is \"deferred_closing\" and the service moment is the first open moment at or after the FIRST closed one of them (the rules of next_open).\n3. When not open_now the status is \"deferred_closed\" and the service moment is next_open of (weekday, minute).\n4. When the service moment does not exist (next_open gives None) return {\"status\": \"unavailable\", \"service\": None, \"fee\": None}.\n5. NEW RULE B (service hour): fee is the delivery fee for (distance_km, subtotal, the hour of the SERVICE moment, is_member), the hour being its minute // 60.\n6. NEW RULE C (deferred discount): when the status is not \"now\" and subtotal >= 5000, fee = max(0, fee - 200), applied after the free-delivery rule (a fee that is already 0 stays 0).\nReturn {\"status\": ..., \"service\": [weekday, minute], \"fee\": ...}.\n\nGiven helpers (keep exactly):\n# --- BEGIN GIVEN HELPERS (keep this block exactly as it is) ---\ndef _is_int(v):\n    return isinstance(v, int) and not isinstance(v, bool)\n\n\nSURGE_HOURS = (12, 13, 19, 20, 21)\n\n\ndef delivery_fee(distance_km, subtotal, hour, is_member):\n    if isinstance(distance_km, bool) or not isinstance(distance_km, (int, float)) or distance_km != distance_km or distance_km < 0:\n        raise ValueError(\"bad distance\")\n    if not _is_int(subtotal) or subtotal < 0 or not _is_int(hour) or not 0 <= hour <= 23 or not isinstance(is_member, bool):\n        raise ValueError(\"bad argument\")\n    if distance_km <= 2:\n        fee = 500\n    elif distance_km <= 5:\n        fee = 800\n    elif distance_km <= 10:\n        fee = 1500\n    else:\n        raise ValueError(\"out of delivery range\")\n    surge = hour in SURGE_HOURS\n    if surge:\n        fee = (fee * 12 + 499) // 500 * 50\n    if is_member:\n        fee = min(fee, 700)\n    if subtotal >= (15000 if surge else 10000):\n        fee = 0\n    return fee\n\n\ndef _check_hours(hours):\n    if not isinstance(hours, dict):\n        raise ValueError(\"hours must be a dict\")\n    for k, spans in hours.items():\n        if k not in (\"0\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\") or not isinstance(spans, list):\n            raise ValueError(\"bad hours key\")\n        for sp in spans:\n            if not isinstance(sp, list) or len(sp) != 2 or not _is_int(sp[0]) or not _is_int(sp[1]) or not 0 <= sp[0] <= 1439 or not 0 <= sp[1] <= 1440:\n                raise ValueError(\"bad span\")\n\n\ndef _open_at(hours, weekday, minute):\n    for o, c in hours.get(str(weekday), []):\n        if c > o:\n            if o <= minute < c:\n                return True\n        elif minute >= o:\n            return True\n    for o, c in hours.get(str((weekday - 1) % 7), []):\n        if c <= o and minute < c:\n            return True\n    return False\n\n\ndef is_open(hours, weekday, minute):\n    _check_hours(hours)\n    if not _is_int(weekday) or not 0 <= weekday <= 6 or not _is_int(minute) or not 0 <= minute <= 1439:\n        raise ValueError(\"bad time\")\n    return _open_at(hours, weekday, minute)\n\n\ndef next_open(hours, weekday, minute):\n    _check_hours(hours)\n    if not _is_int(weekday) or not 0 <= weekday <= 6 or not _is_int(minute) or not 0 <= minute <= 1439:\n        raise ValueError(\"bad time\")\n    for t in range(7 * 1440):\n        w = (weekday + (minute + t) // 1440) % 7\n        m = (minute + t) % 1440\n        if _open_at(hours, w, m):\n            return [w, m]\n    return None\n\n# --- END GIVEN HELPERS ---",
+ "difficulty": 0.9,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    4,
+    1085,
+    3,
+    6000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "now",
+     "service": [
+      4,
+      1085
+     ],
+     "fee": 800
+    }
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    4,
+    1425,
+    3,
+    6000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "now",
+     "service": [
+      4,
+      1425
+     ],
+     "fee": 800
+    }
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    5,
+    110,
+    3,
+    6000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "deferred_closing",
+     "service": [
+      5,
+      600
+     ],
+     "fee": 600
+    }
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    5,
+    130,
+    3,
+    6000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "deferred_closed",
+     "service": [
+      5,
+      600
+     ],
+     "fee": 600
+    }
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    {
+     "5": [
+      [
+       720,
+       800
+      ]
+     ]
+    },
+    5,
+    710,
+    3,
+    3000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "deferred_closed",
+     "service": [
+      5,
+      720
+     ],
+     "fee": 1000
+    }
+   }
+  },
+  {
+   "id": "g6",
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       780,
+       1440
+      ]
+     ],
+     "5": [
+      [
+       780,
+       180
+      ]
+     ],
+     "6": [
+      [
+       780,
+       1380
+      ]
+     ]
+    },
+    2,
+    1370,
+    2,
+    7000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "deferred_closing",
+     "service": [
+      3,
+      600
+     ],
+     "fee": 300
+    }
+   }
+  },
+  {
+   "id": "g7",
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    0,
+    0,
+    3,
+    9000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "deferred_closed",
+     "service": [
+      4,
+      1080
+     ],
+     "fee": 600
+    }
+   }
+  },
+  {
+   "id": "g8",
+   "args": [
+    {},
+    2,
+    100,
+    3,
+    1000,
+    false
+   ],
+   "expected": {
+    "ok": {
+     "status": "unavailable",
+     "service": null,
+     "fee": null
+    }
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    5,
+    1424,
+    10.01,
+    11999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1439
+      ],
+      [
+       360,
+       1439
+      ],
+      [
+       332,
+       120
+      ]
+     ],
+     "1": [
+      [
+       1200,
+       300
+      ],
+      [
+       1200,
+       300
+      ]
+     ],
+     "3": [
+      [
+       360,
+       780
+      ]
+     ],
+     "4": [
+      [
+       1080,
+       1439
+      ]
+     ],
+     "5": [
+      [
+       1200,
+       1011
+      ]
+     ],
+     "6": [
+      [
+       720,
+       780
+      ]
+     ]
+    },
+    1,
+    1186,
+    3.5,
+    8000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    0,
+    1081,
+    2,
+    11999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    0,
+    0,
+    0,
+    5000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    4,
+    45,
+    3.5,
+    10000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1439,
+       300
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       1080,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       1200,
+       300
+      ]
+     ],
+     "2": [
+      [
+       1200,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       1080,
+       1380
+      ],
+      [
+       1439,
+       369
+      ],
+      [
+       1200,
+       1200
+      ]
+     ],
+     "4": [
+      [
+       1080,
+       660
+      ],
+      [
+       900,
+       120
+      ],
+      [
+       1439,
+       660
+      ]
+     ],
+     "5": [
+      [
+       1080,
+       300
+      ],
+      [
+       900,
+       1440
+      ]
+     ],
+     "6": [
+      [
+       1200,
+       1200
+      ],
+      [
+       720,
+       1380
+      ],
+      [
+       720,
+       720
+      ]
+     ]
+    },
+    3,
+    1200,
+    7,
+    15000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       0,
+       120
+      ]
+     ],
+     "5": [
+      [
+       1080,
+       780
+      ],
+      [
+       360,
+       1380
+      ],
+      [
+       360,
+       660
+      ]
+     ]
+    },
+    6,
+    120,
+    10.01,
+    5000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    0,
+    700,
+    1.5,
+    15331,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    1,
+    601,
+    1.5,
+    0,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       660
+      ],
+      [
+       600,
+       1439
+      ]
+     ],
+     "5": [
+      [
+       360,
+       1380
+      ],
+      [
+       900,
+       1439
+      ]
+     ]
+    },
+    0,
+    1423,
+    5,
+    7999,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       600,
+       780
+      ],
+      [
+       720,
+       1439
+      ]
+     ],
+     "3": [
+      [
+       1439,
+       635
+      ]
+     ],
+     "4": [
+      [
+       360,
+       120
+      ],
+      [
+       1080,
+       1380
+      ]
+     ]
+    },
+    4,
+    779,
+    7,
+    15000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    1,
+    119,
+    3.5,
+    7999,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1080,
+       1440
+      ],
+      [
+       0,
+       300
+      ]
+     ],
+     "1": [
+      [
+       1143,
+       780
+      ],
+      [
+       360,
+       360
+      ]
+     ],
+     "2": [
+      [
+       1200,
+       0
+      ]
+     ],
+     "4": [
+      [
+       360,
+       1439
+      ]
+     ],
+     "6": [
+      [
+       0,
+       1439
+      ],
+      [
+       1439,
+       660
+      ]
+     ]
+    },
+    2,
+    1439,
+    1.5,
+    15000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       720,
+       1440
+      ]
+     ],
+     "1": [
+      [
+       600,
+       0
+      ],
+      [
+       1080,
+       120
+      ]
+     ],
+     "2": [
+      [
+       1200,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       360,
+       0
+      ],
+      [
+       900,
+       1380
+      ],
+      [
+       1080,
+       1036
+      ]
+     ],
+     "4": [
+      [
+       785,
+       0
+      ]
+     ],
+     "6": [
+      [
+       907,
+       300
+      ]
+     ]
+    },
+    3,
+    885,
+    10,
+    11999,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1439
+      ],
+      [
+       1166,
+       660
+      ],
+      [
+       600,
+       1440
+      ]
+     ],
+     "2": [
+      [
+       1439,
+       300
+      ],
+      [
+       900,
+       660
+      ]
+     ],
+     "6": [
+      [
+       600,
+       600
+      ]
+     ]
+    },
+    1,
+    1,
+    7,
+    7999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       780,
+       1440
+      ]
+     ],
+     "5": [
+      [
+       780,
+       180
+      ]
+     ],
+     "6": [
+      [
+       780,
+       1380
+      ]
+     ]
+    },
+    1,
+    680,
+    2,
+    0,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       0,
+       300
+      ],
+      [
+       1200,
+       1440
+      ]
+     ],
+     "1": [
+      [
+       1080,
+       300
+      ],
+      [
+       1439,
+       120
+      ],
+      [
+       900,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       741,
+       0
+      ]
+     ],
+     "4": [
+      [
+       1439,
+       120
+      ],
+      [
+       600,
+       1439
+      ]
+     ],
+     "5": [
+      [
+       900,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "6": [
+      [
+       720,
+       1440
+      ],
+      [
+       600,
+       120
+      ]
+     ]
+    },
+    6,
+    275,
+    2,
+    10000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1200,
+       1082
+      ],
+      [
+       900,
+       1440
+      ],
+      [
+       0,
+       1439
+      ]
+     ],
+     "3": [
+      [
+       754,
+       660
+      ],
+      [
+       418,
+       120
+      ]
+     ],
+     "6": [
+      [
+       0,
+       0
+      ],
+      [
+       1200,
+       660
+      ]
+     ]
+    },
+    2,
+    759,
+    2,
+    5000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       300
+      ],
+      [
+       485,
+       976
+      ]
+     ],
+     "2": [
+      [
+       1200,
+       390
+      ],
+      [
+       1200,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       360,
+       660
+      ]
+     ],
+     "5": [
+      [
+       1080,
+       1080
+      ],
+      [
+       900,
+       1439
+      ]
+     ]
+    },
+    6,
+    1080,
+    10,
+    5001,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       0,
+       120
+      ],
+      [
+       600,
+       600
+      ],
+      [
+       360,
+       300
+      ]
+     ],
+     "1": [
+      [
+       0,
+       1380
+      ],
+      [
+       0,
+       660
+      ],
+      [
+       720,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       1080,
+       300
+      ],
+      [
+       600,
+       1440
+      ],
+      [
+       686,
+       686
+      ]
+     ],
+     "3": [
+      [
+       1439,
+       120
+      ],
+      [
+       900,
+       441
+      ]
+     ],
+     "4": [
+      [
+       360,
+       1440
+      ],
+      [
+       1080,
+       1080
+      ]
+     ],
+     "5": [
+      [
+       1080,
+       660
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "6": [
+      [
+       600,
+       660
+      ],
+      [
+       1439,
+       0
+      ]
+     ]
+    },
+    6,
+    1338,
+    0,
+    10000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       720,
+       1440
+      ],
+      [
+       720,
+       1440
+      ],
+      [
+       1080,
+       300
+      ]
+     ],
+     "1": [
+      [
+       360,
+       660
+      ],
+      [
+       0,
+       780
+      ],
+      [
+       1080,
+       660
+      ]
+     ],
+     "2": [
+      [
+       600,
+       120
+      ],
+      [
+       720,
+       720
+      ]
+     ],
+     "3": [
+      [
+       1200,
+       1439
+      ]
+     ],
+     "5": [
+      [
+       900,
+       300
+      ],
+      [
+       600,
+       1440
+      ],
+      [
+       0,
+       1439
+      ]
+     ],
+     "6": [
+      [
+       1439,
+       300
+      ],
+      [
+       600,
+       1439
+      ],
+      [
+       1200,
+       660
+      ]
+     ]
+    },
+    3,
+    1439,
+    0,
+    10000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       0,
+       120
+      ],
+      [
+       600,
+       1440
+      ],
+      [
+       600,
+       1439
+      ]
+     ],
+     "2": [
+      [
+       0,
+       0
+      ]
+     ],
+     "3": [
+      [
+       1080,
+       300
+      ],
+      [
+       1200,
+       1200
+      ]
+     ],
+     "5": [
+      [
+       720,
+       300
+      ],
+      [
+       900,
+       780
+      ],
+      [
+       1200,
+       1380
+      ]
+     ],
+     "6": [
+      [
+       360,
+       660
+      ],
+      [
+       505,
+       457
+      ],
+      [
+       1439,
+       1440
+      ]
+     ]
+    },
+    2,
+    785,
+    10.01,
+    14999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1416,
+       120
+      ],
+      [
+       720,
+       1440
+      ],
+      [
+       215,
+       660
+      ]
+     ],
+     "2": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       1080,
+       120
+      ],
+      [
+       1200,
+       660
+      ]
+     ],
+     "5": [
+      [
+       0,
+       1439
+      ],
+      [
+       1080,
+       120
+      ],
+      [
+       900,
+       657
+      ]
+     ],
+     "6": [
+      [
+       360,
+       0
+      ],
+      [
+       600,
+       780
+      ]
+     ]
+    },
+    6,
+    220,
+    5,
+    0,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    0,
+    1340,
+    7,
+    12000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       360,
+       120
+      ],
+      [
+       360,
+       0
+      ],
+      [
+       720,
+       720
+      ]
+     ],
+     "2": [
+      [
+       0,
+       120
+      ]
+     ],
+     "3": [
+      [
+       1200,
+       1380
+      ]
+     ],
+     "5": [
+      [
+       600,
+       300
+      ],
+      [
+       1439,
+       660
+      ],
+      [
+       600,
+       600
+      ]
+     ],
+     "6": [
+      [
+       600,
+       600
+      ]
+     ]
+    },
+    4,
+    5,
+    3.5,
+    0,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    5,
+    5,
+    5,
+    10000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1200,
+       901
+      ],
+      [
+       360,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       720,
+       660
+      ],
+      [
+       360,
+       0
+      ],
+      [
+       900,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       720,
+       120
+      ],
+      [
+       720,
+       1402
+      ]
+     ],
+     "4": [
+      [
+       1200,
+       1440
+      ],
+      [
+       761,
+       660
+      ]
+     ]
+    },
+    3,
+    104,
+    2,
+    7999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    2,
+    0,
+    2,
+    10000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1080,
+       780
+      ],
+      [
+       720,
+       1440
+      ]
+     ],
+     "1": [
+      [
+       1200,
+       1200
+      ]
+     ],
+     "2": [
+      [
+       1080,
+       1080
+      ]
+     ],
+     "4": [
+      [
+       1200,
+       1380
+      ],
+      [
+       1200,
+       660
+      ],
+      [
+       900,
+       300
+      ]
+     ],
+     "5": [
+      [
+       900,
+       660
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "6": [
+      [
+       737,
+       780
+      ],
+      [
+       0,
+       1440
+      ]
+     ]
+    },
+    2,
+    1424,
+    0,
+    0,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       780,
+       1440
+      ]
+     ],
+     "5": [
+      [
+       780,
+       180
+      ]
+     ],
+     "6": [
+      [
+       780,
+       1380
+      ]
+     ]
+    },
+    5,
+    1280,
+    3.5,
+    11999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1200,
+       1200
+      ],
+      [
+       600,
+       600
+      ],
+      [
+       1200,
+       1200
+      ]
+     ],
+     "3": [
+      [
+       1200,
+       1380
+      ],
+      [
+       720,
+       0
+      ],
+      [
+       265,
+       780
+      ]
+     ],
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       780
+      ]
+     ],
+     "6": [
+      [
+       1200,
+       1065
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    0,
+    781,
+    10,
+    11556,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    4,
+    65,
+    10.01,
+    10000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       780,
+       1440
+      ]
+     ],
+     "5": [
+      [
+       780,
+       180
+      ]
+     ],
+     "6": [
+      [
+       780,
+       1380
+      ]
+     ]
+    },
+    1,
+    584,
+    2,
+    14999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    6,
+    105,
+    2,
+    15000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "1": [
+      [
+       1439,
+       1439
+      ],
+      [
+       360,
+       780
+      ]
+     ],
+     "2": [
+      [
+       720,
+       1439
+      ],
+      [
+       1439,
+       300
+      ]
+     ],
+     "3": [
+      [
+       1200,
+       1200
+      ],
+      [
+       720,
+       720
+      ]
+     ],
+     "4": [
+      [
+       900,
+       1440
+      ],
+      [
+       600,
+       300
+      ]
+     ],
+     "5": [
+      [
+       1080,
+       780
+      ]
+     ],
+     "6": [
+      [
+       1200,
+       660
+      ],
+      [
+       1080,
+       780
+      ]
+     ]
+    },
+    3,
+    721,
+    5,
+    7999,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1439,
+       1440
+      ],
+      [
+       900,
+       871
+      ]
+     ],
+     "1": [
+      [
+       1080,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       720,
+       660
+      ],
+      [
+       360,
+       1380
+      ],
+      [
+       0,
+       1439
+      ]
+     ],
+     "3": [
+      [
+       1200,
+       1440
+      ],
+      [
+       1200,
+       120
+      ]
+     ],
+     "5": [
+      [
+       1200,
+       0
+      ],
+      [
+       1296,
+       1380
+      ],
+      [
+       1439,
+       1440
+      ]
+     ],
+     "6": [
+      [
+       1080,
+       1080
+      ]
+     ]
+    },
+    2,
+    360,
+    7,
+    12000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       1275,
+       300
+      ]
+     ],
+     "1": [
+      [
+       900,
+       1439
+      ],
+      [
+       1080,
+       120
+      ]
+     ],
+     "2": [
+      [
+       1200,
+       300
+      ],
+      [
+       1439,
+       1439
+      ],
+      [
+       1439,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       720,
+       1439
+      ],
+      [
+       900,
+       780
+      ],
+      [
+       900,
+       465
+      ]
+     ],
+     "5": [
+      [
+       1376,
+       780
+      ],
+      [
+       515,
+       0
+      ]
+     ]
+    },
+    6,
+    1260,
+    10,
+    4999,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "2": [
+      [
+       1200,
+       1440
+      ]
+     ],
+     "3": [
+      [
+       0,
+       60
+      ]
+     ]
+    },
+    6,
+    60,
+    5,
+    15000,
+    true
+   ]
+  },
+  {
+   "args": [
+    {
+     "4": [
+      [
+       1080,
+       120
+      ]
+     ],
+     "5": [
+      [
+       600,
+       700
+      ]
+     ]
+    },
+    6,
+    586,
+    1.5,
+    10000,
+    false
+   ]
+  },
+  {
+   "args": [
+    {
+     "0": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "1": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "2": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "3": [
+      [
+       600,
+       1380
+      ]
+     ],
+     "4": [
+      [
+       780,
+       1440
+      ]
+     ],
+     "5": [
+      [
+       780,
+       180
+      ]
+     ],
+     "6": [
+      [
+       780,
+       1380
+      ]
+     ]
+    },
+    5,
+    599,
+    10.01,
+    19916,
+    true
+   ]
+  }
+ ]
+}

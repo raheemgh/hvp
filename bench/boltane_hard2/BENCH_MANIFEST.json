@@ -1,0 +1,18 @@
+{
+ "benchmark": "BOLTANE-HARD2",
+ "version": "1",
+ "units": [
+  "wa_chunk",
+  "refund_alloc",
+  "expr_eval"
+ ],
+ "files": {
+  "PROMPT_EXTERNAL.md": "15fac87918290f2321a02ac5170b7b84362e7c19de9165c77666e110d5793136",
+  "hidden/expr_eval.hidden.json": "6381b6c6921e079faece744e3cfaa462e365fd00aaa40ef1fdf3d8e028466c03",
+  "hidden/refund_alloc.hidden.json": "f0bad5a7be7a5947422ce38ffa0b8289bb968fb2231023790adcc24e87edcc0b",
+  "hidden/wa_chunk.hidden.json": "59f0ce42017ced037478135c47c9012306b12525057d20b9109f76fb2b41a0b9",
+  "tasks/expr_eval.task.json": "342b3e813b7e6bff6278ca873c89d0a9d49124f1ba22149414a3a19715d3823e",
+  "tasks/refund_alloc.task.json": "d6e4bdbf95df34f4c06f59e7be00041fcf00ee6418b8d2ed707c5a0a4fe2e34a",
+  "tasks/wa_chunk.task.json": "b4be014b0b1034dafbc0dd7c89ebfb089c1ee0c25b2d60bf909c0631cf7ff3bd"
+ }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "golden_task.schema.json",
+  "title": "GoldenTask",
+  "description": "One pilot task. hidden_tests_ref points to held-out tests the pipeline never sees, so measurement is not circular.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^G[0-9]{3}$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "pattern": {
+      "$ref": "common.schema.json#/$defs/pattern_or_novel"
+    },
+    "request_text": {
+      "type": "string",
+      "minLength": 5
+    },
+    "entry": {
+      "enum": [
+        "raw",
+        "spec"
+      ]
+    },
+    "expected_outcome": {
+      "enum": [
+        "proceed",
+        "clarify",
+        "reject"
+      ]
+    },
+    "hidden_tests_ref": {
+      "type": "string"
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/safe_path"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "adversarial",
+          "injection",
+          "contradiction",
+          "incomplete",
+          "multi_intent",
+          "novel",
+          "multi_file",
+          "real_payloads"
+        ]
+      }
+    },
+    "difficulty": {
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "pattern",
+    "request_text",
+    "entry",
+    "expected_outcome",
+    "difficulty"
+  ]
+}

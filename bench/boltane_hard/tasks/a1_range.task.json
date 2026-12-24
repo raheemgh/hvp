@@ -1,0 +1,488 @@
+{
+ "schema_version": "1.0",
+ "id": "a1_range",
+ "lang": "python",
+ "function": "a1_range",
+ "params": [
+  "ref",
+  "max_rows",
+  "max_cols"
+ ],
+ "spec": "a1_range(ref, max_rows, max_cols) parses a spreadsheet range written in A1 notation and returns [sheet, first_row, first_col, last_row, last_col]: 1-based, inclusive, sheet a str or None. max_rows and max_cols are ints >= 1 (the size of the sheet; a bool never counts as an int). Syntax of ref: an optional sheet prefix followed by the range. The sheet prefix is either an UNQUOTED name made only of ASCII letters, digits and underscore that does not start with a digit, followed by '!'; or a QUOTED name: a single quote, the name (any characters; a single quote inside the name is written as two single quotes; the name must not be empty), a single quote and '!'. The range is one or two endpoints separated by ONE colon; no space is allowed anywhere outside a quoted name. An endpoint is a CELL (column letters then row digits, like 'B7'), a COLUMN (letters only, like 'B') or a ROW (digits only, like '7'). Column letters are 1 to 3 ASCII letters, upper or lower case ('b' = 'B'), A = 1, ..., Z = 26, AA = 27, ..., ZZZ = 18278; row digits are an ASCII number without leading zeros (so 0, 00 and 07 are invalid). A '$' may stand directly before the column letters and/or directly before the row digits of an endpoint ('$B$7', '$B', '$7', 'B$7') and changes nothing. Allowed shapes: a single CELL ('B7' gives that one cell); CELL:CELL (any two corners; the result is normalised so that first <= last in both directions); COLUMN:COLUMN (whole columns: rows 1..max_rows, columns in increasing order); ROW:ROW (whole rows: columns 1..max_cols, rows in increasing order); CELL:COLUMN ('B7:D' = from row 7 down to max_rows, columns B..D in either order). Every other shape is invalid (a lone COLUMN or ROW, COLUMN:CELL, ROW:CELL, CELL:ROW, COLUMN:ROW, ROW:COLUMN, three endpoints, an empty part). Every column and every row that is used must be within max_cols and max_rows. ValueError for anything invalid (also when ref is not a str).",
+ "difficulty": 0.6,
+ "allowed_imports": [
+  "re",
+  "math",
+  "itertools",
+  "functools",
+  "collections",
+  "bisect",
+  "string",
+  "datetime",
+  "heapq"
+ ],
+ "allowed_exceptions": [
+  "ValueError"
+ ],
+ "golden": [
+  {
+   "id": "g1",
+   "args": [
+    "'My ''Sheet'!$A$2:C",
+    100,
+    26
+   ],
+   "expected": {
+    "ok": [
+     "My 'Sheet",
+     2,
+     1,
+     100,
+     3
+    ]
+   }
+  },
+  {
+   "id": "g2",
+   "args": [
+    "B:b",
+    10,
+    26
+   ],
+   "expected": {
+    "ok": [
+     null,
+     1,
+     2,
+     10,
+     2
+    ]
+   }
+  },
+  {
+   "id": "g3",
+   "args": [
+    "3:2",
+    10,
+    26
+   ],
+   "expected": {
+    "ok": [
+     null,
+     2,
+     1,
+     3,
+     26
+    ]
+   }
+  },
+  {
+   "id": "g4",
+   "args": [
+    "Z9:A1",
+    10,
+    26
+   ],
+   "expected": {
+    "ok": [
+     null,
+     1,
+     1,
+     9,
+     26
+    ]
+   }
+  },
+  {
+   "id": "g5",
+   "args": [
+    "Sheet1!A1",
+    10,
+    26
+   ],
+   "expected": {
+    "ok": [
+     "Sheet1",
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "g6",
+   "args": [
+    "A:C5",
+    10,
+    26
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  },
+  {
+   "id": "g7",
+   "args": [
+    "A01",
+    10,
+    26
+   ],
+   "expected": {
+    "exc": "ValueError"
+   }
+  }
+ ],
+ "extra_inputs": [
+  {
+   "args": [
+    "$L:46",
+    50,
+    30
+   ]
+  },
+  {
+   "args": [
+    "114:ft910",
+    1000,
+    703
+   ]
+  },
+  {
+   "args": [
+    "2:S16",
+    20,
+    30
+   ]
+  },
+  {
+   "args": [
+    "571:AC731",
+    1000,
+    30
+   ]
+  },
+  {
+   "args": [
+    "S14:$27",
+    50,
+    26
+   ]
+  },
+  {
+   "args": [
+    "l30:AC$18",
+    50,
+    30
+   ]
+  },
+  {
+   "args": [
+    "$T22:35",
+    100,
+    703
+   ]
+  },
+  {
+   "args": [
+    "QN86:P",
+    100,
+    703
+   ]
+  },
+  {
+   "args": [
+    "'It''s'!V:356",
+    1000,
+    30
+   ]
+  },
+  {
+   "args": [
+    "$jf:4",
+    50,
+    703
+   ]
+  },
+  {
+   "args": [
+    "Sheet1!A492:250",
+    1000,
+    26
+   ]
+  },
+  {
+   "args": [
+    "E$12:$b",
+    50,
+    703
+   ]
+  },
+  {
+   "args": [
+    "D:J",
+    100,
+    10
+   ]
+  },
+  {
+   "args": [
+    "44:H26",
+    50,
+    26
+   ]
+  },
+  {
+   "args": [
+    "x:V9",
+    20,
+    30
+   ]
+  },
+  {
+   "args": [
+    "16:$S6",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "m16",
+    20,
+    30
+   ]
+  },
+  {
+   "args": [
+    "$X172:J",
+    1000,
+    703
+   ]
+  },
+  {
+   "args": [
+    "$m6",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "7:8",
+    20,
+    703
+   ]
+  },
+  {
+   "args": [
+    "'a!b'!101:718",
+    1000,
+    30
+   ]
+  },
+  {
+   "args": [
+    "'It''s'!$45:$6",
+    100,
+    10
+   ]
+  },
+  {
+   "args": [
+    "$AA$48:l26",
+    50,
+    30
+   ]
+  },
+  {
+   "args": [
+    "1:13",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "'It''s'!C:$J$8",
+    20,
+    10
+   ]
+  },
+  {
+   "args": [
+    "1bad!B61:$A",
+    100,
+    10
+   ]
+  },
+  {
+   "args": [
+    "'1 x'!AD19:qu12",
+    20,
+    703
+   ]
+  },
+  {
+   "args": [
+    "$I1:W1",
+    50,
+    30
+   ]
+  },
+  {
+   "args": [
+    "'a!b'!r$14:i11",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "p$8:$Z",
+    50,
+    26
+   ]
+  },
+  {
+   "args": [
+    "20:$17",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "k36",
+    50,
+    26
+   ]
+  },
+  {
+   "args": [
+    "s:D",
+    1000,
+    30
+   ]
+  },
+  {
+   "args": [
+    "y:M$585",
+    1000,
+    703
+   ]
+  },
+  {
+   "args": [
+    "'a!b'!543:547",
+    1000,
+    10
+   ]
+  },
+  {
+   "args": [
+    "'1 x'!A:39",
+    50,
+    10
+   ]
+  },
+  {
+   "args": [
+    "16:12",
+    20,
+    10
+   ]
+  },
+  {
+   "args": [
+    "H:$17",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "100:9",
+    100,
+    30
+   ]
+  },
+  {
+   "args": [
+    "h61:A",
+    100,
+    10
+   ]
+  },
+  {
+   "args": [
+    " $i$48:C",
+    50,
+    10
+   ]
+  },
+  {
+   "args": [
+    "Sheet1!P:$O",
+    100,
+    703
+   ]
+  },
+  {
+   "args": [
+    "'It''s'!OG:ac11",
+    20,
+    703
+   ]
+  },
+  {
+   "args": [
+    "$B:$p",
+    1000,
+    26
+   ]
+  },
+  {
+   "args": [
+    "D:F",
+    20,
+    30
+   ]
+  },
+  {
+   "args": [
+    "H13:C",
+    50,
+    10
+   ]
+  },
+  {
+   "args": [
+    "'a!b'!D5:G1",
+    20,
+    10
+   ]
+  },
+  {
+   "args": [
+    "''!$m13:f$9",
+    20,
+    26
+   ]
+  },
+  {
+   "args": [
+    "G6:F",
+    20,
+    10
+   ]
+  },
+  {
+   "args": [
+    "E$7:G",
+    100,
+    10
+   ]
+  }
+ ]
+}
